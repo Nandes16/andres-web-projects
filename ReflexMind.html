@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="neon">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReflexMatrix Arcade Pro | 8 Juegos de Habilidad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* TEMA OSCURO */
+        [data-theme="dark"] {
+            --bg-color: #0b0f19;
+            --card-bg: #131b2e;
+            --card-inner: #1a243d;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border-color: #24304d;
+            --shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.5);
+            --glow: none;
+        }
+
+        /* TEMA CLARO */
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --card-inner: #f8fafc;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --accent: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --border-color: #e2e8f0;
+            --shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.08);
+            --glow: none;
+        }
+
+        /* TEMA CYBER NEÓN */
+        [data-theme="neon"] {
+            --bg-color: #05050a;
+            --card-bg: #0c0d18;
+            --card-inner: #131526;
+            --text-color: #e2f1ff;
+            --text-muted: #7e8ce0;
+            --primary: #00f0ff;
+            --primary-hover: #00c4d1;
+            --accent: #00ff66;
+            --danger: #ff0055;
+            --warning: #ffe600;
+            --border-color: #1f2347;
+            --shadow: 0 0 30px rgba(0, 240, 255, 0.12);
+            --glow: 0 0 15px rgba(0, 240, 255, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1.5rem 1rem 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container > * {
+            width: 100%;
+        }
+
+        /* ANIMACIONES ARCADE */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .shake-anim {
+            animation: shake 0.32s ease;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-42px) scale(1.25); }
+        }
+
+        .floating-pop {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 1.25rem;
+            pointer-events: none;
+            animation: floatUp 0.65s ease-out forwards;
+            z-index: 50;
+        }
+
+        /* BARRA SUPERIOR */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            color: #05050a;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+            box-shadow: var(--glow);
+        }
+
+        [data-theme="dark"] .user-avatar,
+        [data-theme="light"] .user-avatar {
+            color: #ffffff;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .theme-switcher {
+            display: flex;
+            background: var(--card-inner);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .theme-btn.active {
+            background: var(--primary);
+            color: #05050a;
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .theme-btn.active,
+        [data-theme="light"] .theme-btn.active {
+            color: #ffffff;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #05050a;
+            border: none;
+            padding: 0.58rem 1.15rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Poppins', sans-serif;
+            transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+            box-shadow: var(--glow);
+        }
+
+        [data-theme="dark"] .btn,
+        [data-theme="light"] .btn {
+            color: #ffffff;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: var(--card-inner);
+        }
+
+        .btn-daily {
+            background: transparent;
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            box-shadow: none;
+        }
+
+        .btn-daily.active {
+            background: var(--warning);
+            color: #05050a;
+            font-weight: 700;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            margin: 0 0 0.3rem;
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.94rem;
+        }
+
+        /* SELECTOR CENTRADO DE 8 JUEGOS Y NIVELES */
+        .arcade-selector {
+            background: var(--card-bg);
+            padding: 1.25rem 1.5rem;
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .games-grid-tabs {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 0.65rem;
+        }
+
+        .game-tab {
+            background: var(--card-inner);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.72rem 0.9rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.83rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .game-tab:hover {
+            border-color: var(--primary);
+            color: var(--text-color);
+        }
+
+        .game-tab.active {
+            background: var(--primary);
+            color: #05050a;
+            border-color: var(--primary);
+            font-weight: 600;
+            box-shadow: var(--glow);
+        }
+
+        [data-theme="dark"] .game-tab.active,
+        [data-theme="light"] .game-tab.active {
+            color: #ffffff;
+        }
+
+        .game-tab.locked {
+            opacity: 0.72;
+            border-style: dashed;
+        }
+
+        .lock-badge {
+            font-size: 0.68rem;
+            background: rgba(245, 158, 11, 0.16);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .level-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .level-pills {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            background: var(--card-inner);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 0.38rem 0.95rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .pill-btn.active {
+            background: var(--accent);
+            color: #05050a;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* SECCIÓN CENTRAL DE JUEGO */
+        .center-stage-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .arena-card {
+            width: 100%;
+            max-width: 780px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 440px;
+        }
+
+        .arena-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .arena-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .arena-badges {
+            display: flex;
+            gap: 0.45rem;
+            align-items: center;
+        }
+
+        .arena-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: var(--card-inner);
+            border: 1px solid var(--border-color);
+            color: var(--primary);
+        }
+
+        .kbd-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--card-inner);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        /* ZONA INTERACTIVA DE JUEGO */
+        .game-stage {
+            flex: 1;
+            border-radius: 16px;
+            background: var(--card-inner);
+            border: 2px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5rem;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            min-height: 330px;
+        }
+
+        .game-stage.state-wait {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: var(--danger);
+            border-style: solid;
+        }
+
+        .game-stage.state-go {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: var(--accent);
+            border-style: solid;
+        }
+
+        .stage-icon {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-main-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .stage-sub-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            max-width: 440px;
+        }
+
+        /* TABLEROS MATRICIALES */
+        .matrix-board {
+            display: grid;
+            gap: 10px;
+            width: 100%;
+            max-width: 330px;
+            margin: 0 auto;
+        }
+
+        .matrix-cell {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .matrix-cell:active {
+            transform: scale(0.94);
+        }
+
+        .matrix-cell.lit {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            color: #05050a;
+        }
+
+        .matrix-cell.selected-cell {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #05050a;
+        }
+
+        .matrix-cell.wrong-cell {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .matrix-cell.target-good {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #05050a;
+        }
+
+        .matrix-cell.target-trap {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* OPCIONES CON ATAJOS DE TECLADO */
+        .options-grid-2x2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            width: 100%;
+            max-width: 400px;
+            margin-top: 1.1rem;
+        }
+
+        .choice-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.02rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .choice-key-tag {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            background: var(--card-inner);
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer-bar-wrap {
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            background: var(--card-bg);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--primary);
+            transition: width 0.15s linear;
+        }
+
+        /* BARRA COMPACTA DE PROGRESO Y ACCIONES CENTRADA */
+        .compact-footer-bar {
+            width: 100%;
+            max-width: 780px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 0.95rem 1.35rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            box-shadow: var(--shadow);
+        }
+
+        .streak-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--card-inner);
+            border: 1px solid var(--border-color);
+            color: var(--accent);
+        }
+
+        /* MODAL DE LOGIN / DESBLOQUEO TRAS 3 PARTIDAS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.84);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 2.2rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+
+        .modal-box input {
+            background: var(--card-inner);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 10px);
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--primary);
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transition: all 0.25s ease;
+            pointer-events: none;
+            z-index: 3000;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MODAL DE INICIO DE SESIÓN -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <h2 style="margin: 0; font-size: 1.45rem;" id="modalTitle">Guardar Datos y Desbloquear 🎮</h2>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);" id="modalDesc">
+                Inicia sesión con tu alias para guardar permanentemente tus datos y desbloquear los juegos más difíciles.
+            </p>
+            <input type="text" id="playerAliasInput" placeholder="Ej. CyberMind_01" autocomplete="off">
+            <div style="display: flex; gap: 0.7rem;">
+                <button class="btn" id="confirmLoginBtn" style="flex: 2;">Iniciar y Desbloquear</button>
+                <button class="btn btn-outline" id="cancelLoginBtn" style="flex: 1;">Luego</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- BARRA SUPERIOR -->
+        <div class="top-bar">
+            <div class="user-info">
+                <div class="user-avatar" id="avatarInitial">I</div>
+                <div>
+                    <strong id="playerNameLabel">Invitado</strong>
+                    <div style="font-size: 0.76rem; color: var(--text-muted);" id="playerStatusLabel">Juega 3 partidas o inicia sesión para desbloquear más</div>
+                </div>
+            </div>
+
+            <div class="controls-row">
+                <button class="btn btn-daily" id="dailyChallengeBtn" title="Semilla diaria">⭐ Reto Día: OFF</button>
+                <button class="btn btn-outline" id="soundToggleBtn">🔊 Sonido: ON</button>
+                <div class="theme-switcher" id="themeSwitcher">
+                    <button class="theme-btn" data-set-theme="dark">Oscuro</button>
+                    <button class="theme-btn" data-set-theme="light">Claro</button>
+                    <button class="theme-btn active" data-set-theme="neon">Neón</button>
+                </div>
+                <button class="btn" id="authActionBtn">Iniciar Sesión</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>Reflex<span>Matrix</span> Arcade</h1>
+            <p class="subtitle">8 minijuegos de reflejos, lógica y memoria — desbloquea los desafíos avanzados iniciando sesión o jugando 3 partidas.</p>
+        </header>
+
+        <!-- SELECTOR DE 8 JUEGOS Y NIVEL -->
+        <div class="arcade-selector">
+            <div class="games-grid-tabs" id="modeFilterGroup">
+                <button class="game-tab active" data-mode="reflex">⚡ Velocidad Pura</button>
+                <button class="game-tab" data-mode="memory">🧠 Memoria Secuencial</button>
+                <button class="game-tab" data-mode="aim">🎯 Caza de Objetivo</button>
+                <button class="game-tab" data-mode="math">🔢 Cálculo Exprés</button>
+                <button class="game-tab locked" data-mode="stroop">🎨 Efecto Stroop <span class="lock-badge">PRO</span></button>
+                <button class="game-tab locked" data-mode="matrix">🧩 Matriz Oculta <span class="lock-badge">PRO</span></button>
+                <button class="game-tab locked" data-mode="reverse">🔄 Secuencia Inversa <span class="lock-badge">DIFÍCIL</span></button>
+                <button class="game-tab locked" data-mode="parity">⚖️ Paridad Relámpago <span class="lock-badge">DIFÍCIL</span></button>
+            </div>
+
+            <div class="level-bar">
+                <span style="font-size: 0.82rem; color: var(--text-muted);" id="modeShortDesc">
+                    Evalúa tu tiempo de reacción neuromuscular en milisegundos.
+                </span>
+
+                <div class="level-pills" id="levelFilterGroup">
+                    <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">NIVEL:</span>
+                    <button class="pill-btn active" data-level="easy">Aprendiz</button>
+                    <button class="pill-btn" data-level="pro">Pro</button>
+                    <button class="pill-btn" data-level="elite">Élite</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN CENTRAL DE JUEGO -->
+        <div class="center-stage-wrap">
+            <div class="arena-card">
+                <div class="arena-header">
+                    <span class="arena-title" id="arenaModeTitle">Modo: Velocidad Pura</span>
+                    <div class="arena-badges">
+                        <span class="kbd-hint" id="kbdShortcutHint">Tecla: ESPACIO</span>
+                        <span class="arena-badge" id="arenaLevelBadge">NIVEL: APRENDIZ</span>
+                    </div>
+                </div>
+
+                <div class="game-stage" id="gameStage"></div>
+            </div>
+
+            <div class="compact-footer-bar">
+                <div style="display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;">
+                    <span class="streak-pill" id="sessionStreakPill">Partidas seguidas: 0 / 3</span>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);" id="lastScoreSummary">Último resultado: --</span>
+                </div>
+
+                <div class="controls-row">
+                    <button class="btn btn-outline" id="exportJsonBtn">Exportar JSON</button>
+                    <button class="btn btn-outline" id="exportCsvBtn">Exportar CSV</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Mensaje del sistema</div>
+
+    <script>
+        // ==========================================
+        // SEMILLA DIARIA Y SONIDO
+        // ==========================================
+        let isDailyChallenge = false;
+        let seededRng = Math.random;
+
+        function createSeededRandom(seedStr) {
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                h ^= seedStr.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return function() {
+                h += h << 13; h ^= h >>> 7;
+                h += h << 3;  h ^= h >>> 17;
+                h += h << 5;
+                return (h >>> 0) / 4294967296;
+            };
+        }
+
+        function resetDailyRng() {
+            if (isDailyChallenge) {
+                const key = new Date().toISOString().slice(0, 10) + '_' + activeMode + '_' + activeLevel;
+                seededRng = createSeededRandom(key);
+            } else {
+                seededRng = Math.random;
+            }
+        }
+
+        function nextRand() {
+            return isDailyChallenge ? seededRng() : Math.random();
+        }
+
+        document.getElementById('dailyChallengeBtn').addEventListener('click', (e) => {
+            isDailyChallenge = !isDailyChallenge;
+            e.target.classList.toggle('active', isDailyChallenge);
+            e.target.textContent = isDailyChallenge ? '⭐ Reto Día: ON' : '⭐ Reto Día: OFF';
+            setupArenaScreen();
+            showToast(isDailyChallenge ? 'Reto del día activado' : 'Modo libre activado');
+        });
+
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playTone(freq = 440, type = 'sine', duration = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+            soundEnabled = !soundEnabled;
+            e.target.textContent = soundEnabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+            if (soundEnabled) playTone(600, 'triangle', 0.1);
+        });
+
+        function triggerShake() {
+            gameStage.classList.remove('shake-anim');
+            void gameStage.offsetWidth;
+            gameStage.classList.add('shake-anim');
+        }
+
+        function spawnFloatingPop(text, color = 'var(--accent)') {
+            const el = document.createElement('div');
+            el.className = 'floating-pop';
+            el.textContent = text;
+            el.style.color = color;
+            el.style.left = `${45 + Math.random() * 10}%`;
+            el.style.top = '45%';
+            gameStage.appendChild(el);
+            setTimeout(() => el.remove(), 650);
+        }
+
+        // ==========================================
+        // ESTADO, DESBLOQUEO Y PERSISTENCIA
+        // ==========================================
+        const ADVANCED_MODES = ['stroop', 'matrix', 'reverse', 'parity'];
+
+        let currentUser = localStorage.getItem('reflex_user') || null;
+        let currentTheme = localStorage.getItem('reflex_theme') || 'neon';
+        let records = JSON.parse(localStorage.getItem('reflex_records')) || [];
+        let gamesPlayedStreak = parseInt(localStorage.getItem('reflex_streak') || '0', 10);
+        let advancedUnlocked = localStorage.getItem('reflex_unlocked') === 'true' || Boolean(currentUser) || gamesPlayedStreak >= 3;
+
+        let activeMode = 'reflex';
+        let activeLevel = 'easy';
+
+        let activeTimeout = null;
+        let activeInterval = null;
+
+        // Variables de cada juego
+        let reflexState = 'idle';
+        let reflexStartTime = 0;
+
+        let memorySequence = [];
+        let playerSequence = [];
+        let memoryLock = false;
+        let memoryRound = 0;
+
+        let aimScore = 0;
+        let aimTimeLeft = 15;
+
+        let mathScore = 0;
+        let mathTimeLeft = 20;
+
+        let stroopScore = 0;
+        let stroopTimeLeft = 20;
+
+        let matrixLevel = 1;
+        let matrixTargets = [];
+        let matrixFound = [];
+        let matrixLock = false;
+
+        let reverseSeq = [];
+        let reverseInput = [];
+        let reverseLock = false;
+        let reverseRound = 0;
+
+        let parityScore = 0;
+        let parityTimeLeft = 20;
+        let parityCurrentNum = 0;
+
+        const gameStage = document.getElementById('gameStage');
+        const loginModal = document.getElementById('loginModal');
+
+        const MODE_META = {
+            reflex: {
+                title: 'Modo: Velocidad Pura',
+                desc: 'Evalúa tu tiempo de reacción neuromuscular en milisegundos.',
+                kbd: 'Tecla: ESPACIO'
+            },
+            memory: {
+                title: 'Modo: Memoria Secuencial',
+                desc: 'Observa el orden en que se iluminan las celdas y repítelo.',
+                kbd: 'Clic / Táctil'
+            },
+            aim: {
+                title: 'Modo: Caza de Objetivo',
+                desc: 'Toca los objetivos verdes (+1) y evita las trampas rojas (-2).',
+                kbd: 'Clic / Táctil'
+            },
+            math: {
+                title: 'Modo: Cálculo Exprés',
+                desc: 'Resuelve operaciones rápidas con clic o teclas 1-4.',
+                kbd: 'Teclas: 1-4 / A-D'
+            },
+            stroop: {
+                title: 'Modo: Efecto Stroop (Avanzado)',
+                desc: 'Elige el COLOR DE LA TINTA, ignorando lo que dice la palabra.',
+                kbd: 'Teclas: 1-4 / A-D'
+            },
+            matrix: {
+                title: 'Modo: Matriz Oculta (Avanzado)',
+                desc: 'Memoriza la posición de las celdas iluminadas y reconstrúyelas.',
+                kbd: 'Clic / Táctil'
+            },
+            reverse: {
+                title: 'Modo: Secuencia Inversa (Difícil)',
+                desc: 'Repite los números en ORDEN INVERSO (de atrás hacia adelante).',
+                kbd: 'Clic / Táctil'
+            },
+            parity: {
+                title: 'Modo: Paridad Relámpago (Difícil)',
+                desc: 'Clasifica si cada número es PAR (1 / A) o IMPAR (2 / S) contrarreloj.',
+                kbd: 'Teclas: 1=PAR / 2=IMPAR'
+            }
+        };
+
+        function syncUnlockState() {
+            if (currentUser || gamesPlayedStreak >= 3) {
+                advancedUnlocked = true;
+                localStorage.setItem('reflex_unlocked', 'true');
+            }
+
+            document.querySelectorAll('#modeFilterGroup .game-tab').forEach(tab => {
+                const mode = tab.dataset.mode;
+                const badge = tab.querySelector('.lock-badge');
+                if (ADVANCED_MODES.includes(mode) && !advancedUnlocked) {
+                    tab.classList.add('locked');
+                    if (badge) badge.textContent = '🔒 3 PART.';
+                } else {
+                    tab.classList.remove('locked');
+                    if (badge) badge.remove();
+                }
+            });
+
+            const streakPill = document.getElementById('sessionStreakPill');
+            streakPill.textContent = currentUser
+                ? `Jugador: ${currentUser} • Todo desbloqueado`
+                : `Partidas seguidas: ${Math.min(gamesPlayedStreak, 3)} / 3`;
+        }
+
+        // ==========================================
+        // TEMAS Y LOGIN MODAL
+        // ==========================================
+        function applyTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('reflex_theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.setTheme === theme);
+            });
+        }
+
+        document.getElementById('themeSwitcher').addEventListener('click', (e) => {
+            if (e.target.classList.contains('theme-btn')) {
+                applyTheme(e.target.dataset.setTheme);
+            }
+        });
+
+        function openLoginModal(customTitle, customDesc) {
+            document.getElementById('modalTitle').textContent = customTitle || 'Guardar Datos y Desbloquear 🎮';
+            document.getElementById('modalDesc').textContent = customDesc || 'Inicia sesión con tu alias para guardar tus datos y desbloquear los juegos más difíciles.';
+            document.getElementById('playerAliasInput').value = currentUser || '';
+            loginModal.classList.add('active');
+            setTimeout(() => document.getElementById('playerAliasInput').focus(), 100);
+        }
+
+        function updateAuthUI() {
+            const nameLabel = document.getElementById('playerNameLabel');
+            const statusLabel = document.getElementById('playerStatusLabel');
+            const avatar = document.getElementById('avatarInitial');
+            const authBtn = document.getElementById('authActionBtn');
+
+            if (currentUser) {
+                nameLabel.textContent = currentUser;
+                statusLabel.textContent = 'Sesión activa • Datos guardados y juegos difíciles desbloqueados';
+                avatar.textContent = currentUser.charAt(0).toUpperCase();
+                authBtn.textContent = 'Cerrar Sesión';
+                authBtn.onclick = () => {
+                    currentUser = null;
+                    localStorage.removeItem('reflex_user');
+                    updateAuthUI();
+                    syncUnlockState();
+                    showToast('Sesión cerrada.');
+                };
+            } else {
+                nameLabel.textContent = 'Invitado';
+                statusLabel.textContent = 'Juega 3 partidas seguidas o inicia sesión para guardar y desbloquear';
+                avatar.textContent = 'I';
+                authBtn.textContent = 'Iniciar Sesión';
+                authBtn.onclick = () => openLoginModal();
+            }
+            syncUnlockState();
+        }
+
+        document.getElementById('cancelLoginBtn').addEventListener('click', () => {
+            loginModal.classList.remove('active');
+        });
+
+        document.getElementById('confirmLoginBtn').addEventListener('click', () => {
+            const alias = document.getElementById('playerAliasInput').value.trim();
+            if (!alias) return showToast('Escribe un alias válido.');
+            currentUser = alias;
+            advancedUnlocked = true;
+            localStorage.setItem('reflex_user', currentUser);
+            localStorage.setItem('reflex_unlocked', 'true');
+            loginModal.classList.remove('active');
+            updateAuthUI();
+            showToast(`¡Bienvenido, ${currentUser}! Datos guardados y juegos difíciles listos.`);
+        });
+
+        // ==========================================
+        // ATAJOS DE TECLADO
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            if (loginModal.classList.contains('active')) {
+                if (e.key === 'Enter') document.getElementById('confirmLoginBtn').click();
+                return;
+            }
+
+            if (activeMode === 'reflex' && e.code === 'Space') {
+                e.preventDefault();
+                handleReflexClick();
+            }
+
+            if (activeMode === 'math' || activeMode === 'stroop' || activeMode === 'parity') {
+                const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 's': 1, 'd': 2, 'f': 3 };
+                const idx = keyMap[e.key.toLowerCase()];
+                if (idx !== undefined) {
+                    const buttons = gameStage.querySelectorAll('.choice-btn');
+                    if (buttons[idx]) {
+                        e.preventDefault();
+                        buttons[idx].click();
+                    }
+                }
+            }
+        });
+
+        // ==========================================
+        // SELECTOR DE JUEGOS Y NIVEL
+        // ==========================================
+        document.getElementById('modeFilterGroup').addEventListener('click', (e) => {
+            const tab = e.target.closest('.game-tab');
+            if (!tab) return;
+            const mode = tab.dataset.mode;
+
+            if (ADVANCED_MODES.includes(mode) && !advancedUnlocked) {
+                openLoginModal(
+                    '🔒 Juego Avanzado Bloqueado',
+                    'Inicia sesión para desbloquear este juego difícil y guardar tu progreso, o completa 3 partidas seguidas.'
+                );
+                return;
+            }
+
+            document.querySelectorAll('#modeFilterGroup .game-tab').forEach(b => b.classList.remove('active'));
+            tab.classList.add('active');
+            activeMode = mode;
+            setupArenaScreen();
+        });
+
+        document.getElementById('levelFilterGroup').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('pill-btn')) return;
+            document.querySelectorAll('#levelFilterGroup .pill-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            activeLevel = e.target.dataset.level;
+            setupArenaScreen();
+        });
+
+        function clearAllTimers() {
+            clearTimeout(activeTimeout);
+            clearInterval(activeInterval);
+            reflexState = 'idle';
+            memoryLock = false;
+            matrixLock = false;
+            reverseLock = false;
+        }
+
+        function setupArenaScreen() {
+            clearAllTimers();
+            resetDailyRng();
+            gameStage.className = 'game-stage';
+            gameStage.onclick = null;
+
+            const levelNames = { easy: 'APRENDIZ', pro: 'PRO', elite: 'ÉLITE' };
+            document.getElementById('arenaLevelBadge').textContent = `NIVEL: ${levelNames[activeLevel]}`;
+            document.getElementById('arenaModeTitle').textContent = MODE_META[activeMode].title;
+            document.getElementById('modeShortDesc').textContent = MODE_META[activeMode].desc;
+            document.getElementById('kbdShortcutHint').textContent = MODE_META[activeMode].kbd;
+
+            const launchers = {
+                reflex: { icon: '⚡', title: 'Haz clic o pulsa ESPACIO para iniciar', sub: 'Espera a que se ponga verde y reacciona lo más rápido posible.', btn: null },
+                memory: { icon: '🧠', title: 'Memoria Secuencial', sub: 'Observa el orden luminoso y repítelo.', btn: 'Iniciar Desafío', fn: startMemoryGame },
+                aim: { icon: '🎯', title: 'Caza de Objetivo (15s)', sub: 'Toca los objetivos verdes (+1) y evita los rojos (-2).', btn: 'Iniciar Caza', fn: startAimGame },
+                math: { icon: '🔢', title: 'Cálculo Exprés (20s)', sub: 'Resuelve operaciones rápidas usando clic o teclas 1-4.', btn: 'Empezar Cálculo', fn: startMathGame },
+                stroop: { icon: '🎨', title: 'Efecto Stroop (20s)', sub: 'Selecciona el COLOR DE LA TINTA, no el texto.', btn: 'Iniciar Prueba', fn: startStroopGame },
+                matrix: { icon: '🧩', title: 'Matriz Oculta', sub: 'Memoriza las celdas iluminadas y reconstrúyelas.', btn: 'Iniciar Matriz', fn: startMatrixGame },
+                reverse: { icon: '🔄', title: 'Secuencia Inversa', sub: 'Memoriza los números y tócalos de ATRÁS hacia adelante.', btn: 'Iniciar Inversa', fn: startReverseGame },
+                parity: { icon: '⚖️', title: 'Paridad Relámpago (20s)', sub: 'Indica si el número es PAR (1) o IMPAR (2) antes de que acabe el tiempo.', btn: 'Iniciar Paridad', fn: startParityGame }
+            };
+
+            const cfg = launchers[activeMode];
+            if (activeMode === 'reflex') {
+                gameStage.innerHTML = `
+                    <div class="stage-icon">${cfg.icon}</div>
+                    <div class="stage-main-text">${cfg.title}</div>
+                    <div class="stage-sub-text">${cfg.sub}</div>
+                `;
+                gameStage.onclick = handleReflexClick;
+            } else {
+                gameStage.innerHTML = `
+                    <div class="stage-icon">${cfg.icon}</div>
+                    <div class="stage-main-text">${cfg.title}</div>
+                    <div class="stage-sub-text">${cfg.sub}</div>
+                    <button class="btn" style="margin-top: 1rem;" id="startGameBtn">${cfg.btn}</button>
+                `;
+                document.getElementById('startGameBtn').onclick = (ev) => {
+                    ev.stopPropagation();
+                    resetDailyRng();
+                    cfg.fn();
+                };
+            }
+        }
+
+        // ==========================================
+        // JUEGO 1: VELOCIDAD PURA
+        // ==========================================
+        function handleReflexClick() {
+            if (reflexState === 'idle') {
+                reflexState = 'waiting';
+                gameStage.className = 'game-stage state-wait';
+                gameStage.innerHTML = `
+                    <div class="stage-icon">⏳</div>
+                    <div class="stage-main-text">Espera el color verde...</div>
+                    <div class="stage-sub-text">No pulses todavía.</div>
+                `;
+                const minD = activeLevel === 'elite' ? 900 : 1400;
+                const maxD = activeLevel === 'elite' ? 4500 : 3200;
+                activeTimeout = setTimeout(() => {
+                    reflexState = 'ready';
+                    reflexStartTime = performance.now();
+                    playTone(880, 'sine', 0.08);
+                    gameStage.className = 'game-stage state-go';
+                    gameStage.innerHTML = `
+                        <div class="stage-icon">🚀</div>
+                        <div class="stage-main-text">¡AHORA! ¡CLIC O ESPACIO!</div>
+                        <div class="stage-sub-text">¡Reacciona!</div>
+                    `;
+                }, Math.floor(nextRand() * (maxD - minD)) + minD);
+            } else if (reflexState === 'waiting') {
+                clearTimeout(activeTimeout);
+                reflexState = 'idle';
+                triggerShake();
+                playTone(180, 'sawtooth', 0.2);
+                gameStage.className = 'game-stage';
+                gameStage.innerHTML = `
+                    <div class="stage-icon">⚠️</div>
+                    <div class="stage-main-text">¡Demasiado pronto!</div>
+                    <div class="stage-sub-text">Pulsaste antes de tiempo. Toca o pulsa Espacio para reintentar.</div>
+                `;
+            } else if (reflexState === 'ready') {
+                const ms = Math.round(performance.now() - reflexStartTime);
+                reflexState = 'idle';
+                playTone(1046, 'triangle', 0.14);
+                spawnFloatingPop(`${ms} ms`, 'var(--accent)');
+                gameStage.className = 'game-stage';
+                gameStage.innerHTML = `
+                    <div class="stage-icon">🏆</div>
+                    <div class="stage-main-text">${ms} ms</div>
+                    <div class="stage-sub-text">¡Gran tiempo! Toca o pulsa Espacio para intentar de nuevo.</div>
+                `;
+                saveRecord('Velocidad Pura', ms, `${ms} ms`);
+            }
+        }
+
+        // ==========================================
+        // JUEGO 2: MEMORIA SECUENCIAL
+        // ==========================================
+        function startMemoryGame() {
+            const size = activeLevel === 'easy' ? 3 : 4;
+            memorySequence = [];
+            memoryRound = 0;
+
+            let cells = '';
+            for (let i = 0; i < size * size; i++) cells += `<div class="matrix-cell" data-idx="${i}"></div>`;
+
+            gameStage.innerHTML = `
+                <div style="margin-bottom: 0.8rem; font-weight: 600;" id="memStatus">Ronda 1 • Observa...</div>
+                <div class="matrix-board" id="memBoard" style="grid-template-columns: repeat(${size}, 1fr);">${cells}</div>
+            `;
+
+            document.getElementById('memBoard').addEventListener('click', (e) => {
+                if (!e.target.classList.contains('matrix-cell') || memoryLock) return;
+                const idx = parseInt(e.target.dataset.idx);
+                playTone(350 + idx * 35, 'sine', 0.1);
+                flashCell('#memBoard', idx, 180);
+                playerSequence.push(idx);
+
+                const step = playerSequence.length - 1;
+                if (playerSequence[step] !== memorySequence[step]) {
+                    triggerShake();
+                    playTone(150, 'sawtooth', 0.25);
+                    const score = Math.max(0, memoryRound - 1);
+                    saveRecord('Memoria Secuencial', score, `${score} rondas`);
+                    gameStage.innerHTML = `
+                        <div class="stage-icon">💥</div>
+                        <div class="stage-main-text">Secuencia fallida</div>
+                        <div class="stage-sub-text">Completaste ${score} ronda(s).</div>
+                        <button class="btn" style="margin-top: 1rem;" id="retryBtn">Jugar de Nuevo</button>
+                    `;
+                    document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startMemoryGame(); };
+                    return;
+                }
+
+                if (playerSequence.length === memorySequence.length) {
+                    memoryLock = true;
+                    spawnFloatingPop('+1 Ronda', 'var(--accent)');
+                    document.getElementById('memStatus').textContent = '¡Bien! Siguiente ronda...';
+                    activeTimeout = setTimeout(() => nextMemoryRound(size * size), 700);
+                }
+            });
+
+            nextMemoryRound(size * size);
+        }
+
+        function flashCell(boardSelector, idx, duration) {
+            const cell = document.querySelector(`${boardSelector} .matrix-cell[data-idx="${idx}"]`);
+            if (!cell) return;
+            cell.classList.add('lit');
+            setTimeout(() => cell.classList.remove('lit'), duration);
+        }
+
+        function nextMemoryRound(totalCells) {
+            memoryRound++;
+            playerSequence = [];
+            memoryLock = true;
+            const statusEl = document.getElementById('memStatus');
+            if (statusEl) statusEl.textContent = `Ronda ${memoryRound} • Observa el patrón`;
+
+            memorySequence.push(Math.floor(nextRand() * totalCells));
+            const speed = activeLevel === 'elite' ? 320 : activeLevel === 'pro' ? 460 : 620;
+
+            memorySequence.forEach((cellIdx, i) => {
+                setTimeout(() => {
+                    playTone(350 + cellIdx * 35, 'sine', 0.1);
+                    flashCell('#memBoard', cellIdx, speed * 0.65);
+                    if (i === memorySequence.length - 1) {
+                        setTimeout(() => {
+                            memoryLock = false;
+                            const s = document.getElementById('memStatus');
+                            if (s) s.textContent = `Ronda ${memoryRound} • ¡Tu turno!`;
+                        }, speed * 0.75);
+                    }
+                }, (i + 1) * speed);
+            });
+        }
+
+        // ==========================================
+        // JUEGO 3: CAZA DE OBJETIVO
+        // ==========================================
+        function startAimGame() {
+            const size = activeLevel === 'easy' ? 3 : 4;
+            aimScore = 0;
+            aimTimeLeft = 15;
+
+            let cells = '';
+            for (let i = 0; i < size * size; i++) cells += `<div class="matrix-cell" data-aim-idx="${i}"></div>`;
+
+            gameStage.innerHTML = `
+                <div style="display: flex; justify-content: space-between; width: 100%; max-width: 330px; margin-bottom: 0.8rem; font-weight: 600;">
+                    <span id="aimScoreEl">Puntos: 0</span>
+                    <span id="aimTimerEl">Tiempo: 15s</span>
+                </div>
+                <div class="matrix-board" id="aimBoard" style="grid-template-columns: repeat(${size}, 1fr);">${cells}</div>
+            `;
+
+            document.getElementById('aimBoard').addEventListener('click', (e) => {
+                if (!e.target.classList.contains('matrix-cell')) return;
+                if (e.target.classList.contains('target-good')) {
+                    aimScore++;
+                    playTone(740, 'triangle', 0.08);
+                    spawnFloatingPop('+1', 'var(--accent)');
+                    document.getElementById('aimScoreEl').textContent = `Puntos: ${aimScore}`;
+                    spawnAimTargets(size * size);
+                } else if (e.target.classList.contains('target-trap')) {
+                    aimScore = Math.max(0, aimScore - 2);
+                    triggerShake();
+                    playTone(160, 'sawtooth', 0.18);
+                    spawnFloatingPop('-2', 'var(--danger)');
+                    document.getElementById('aimScoreEl').textContent = `Puntos: ${aimScore}`;
+                }
+            });
+
+            spawnAimTargets(size * size);
+
+            activeInterval = setInterval(() => {
+                aimTimeLeft--;
+                const tEl = document.getElementById('aimTimerEl');
+                if (tEl) tEl.textContent = `Tiempo: ${aimTimeLeft}s`;
+                if (aimTimeLeft <= 0) {
+                    clearAllTimers();
+                    saveRecord('Caza de Objetivo', aimScore, `${aimScore} pts`);
+                    gameStage.innerHTML = `
+                        <div class="stage-icon">🎯</div>
+                        <div class="stage-main-text">${aimScore} puntos</div>
+                        <div class="stage-sub-text">Ronda finalizada.</div>
+                        <button class="btn" style="margin-top: 1rem;" id="retryBtn">Repetir Caza</button>
+                    `;
+                    document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startAimGame(); };
+                }
+            }, 1000);
+        }
+
+        function spawnAimTargets(totalCells) {
+            clearTimeout(activeTimeout);
+            document.querySelectorAll('#aimBoard .matrix-cell').forEach(c => {
+                c.classList.remove('target-good', 'target-trap');
+                c.textContent = '';
+            });
+
+            const goodIdx = Math.floor(nextRand() * totalCells);
+            const goodCell = document.querySelector(`[data-aim-idx="${goodIdx}"]`);
+            if (goodCell) {
+                goodCell.classList.add('target-good');
+                goodCell.textContent = '⚡';
+            }
+
+            if (activeLevel !== 'easy') {
+                let trapIdx = Math.floor(nextRand() * totalCells);
+                if (trapIdx === goodIdx) trapIdx = (goodIdx + 1) % totalCells;
+                const trapCell = document.querySelector(`[data-aim-idx="${trapIdx}"]`);
+                if (trapCell) {
+                    trapCell.classList.add('target-trap');
+                    trapCell.textContent = '✕';
+                }
+            }
+
+            const rate = activeLevel === 'elite' ? 850 : activeLevel === 'pro' ? 1200 : 1700;
+            activeTimeout = setTimeout(() => spawnAimTargets(totalCells), rate);
+        }
+
+        // ==========================================
+        // JUEGO 4: CÁLCULO EXPRÉS
+        // ==========================================
+        function startMathGame() {
+            mathScore = 0;
+            mathTimeLeft = 20;
+
+            gameStage.innerHTML = `
+                <div style="display: flex; justify-content: space-between; width: 100%; max-width: 400px; margin-bottom: 0.5rem; font-weight: 600;">
+                    <span id="mathScoreEl">Aciertos: 0</span>
+                    <span id="mathTimerEl">Tiempo: 20s</span>
+                </div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="mathBar"></div></div>
+                <div class="stage-main-text" id="mathQuestion" style="font-family: 'JetBrains Mono', monospace; font-size: 2rem;">12 + 8</div>
+                <div class="options-grid-2x2" id="mathOptions"></div>
+            `;
+
+            renderMathQuestion();
+
+            activeInterval = setInterval(() => {
+                mathTimeLeft--;
+                const tEl = document.getElementById('mathTimerEl');
+                const bar = document.getElementById('mathBar');
+                if (tEl) tEl.textContent = `Tiempo: ${mathTimeLeft}s`;
+                if (bar) bar.style.width = `${(mathTimeLeft / 20) * 100}%`;
+
+                if (mathTimeLeft <= 0) {
+                    clearAllTimers();
+                    saveRecord('Cálculo Exprés', mathScore, `${mathScore} pts`);
+                    gameStage.innerHTML = `
+                        <div class="stage-icon">🔢</div>
+                        <div class="stage-main-text">${mathScore} operaciones</div>
+                        <div class="stage-sub-text">Tiempo agotado.</div>
+                        <button class="btn" style="margin-top: 1rem;" id="retryBtn">Jugar de Nuevo</button>
+                    `;
+                    document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startMathGame(); };
+                }
+            }, 1000);
+        }
+
+        function renderMathQuestion() {
+            let a, b, op, ans;
+            if (activeLevel === 'easy') {
+                a = Math.floor(nextRand() * 20) + 2;
+                b = Math.floor(nextRand() * 15) + 1;
+                op = nextRand() > 0.5 ? '+' : '-';
+                if (op === '-' && b > a) [a, b] = [b, a];
+                ans = op === '+' ? a + b : a - b;
+            } else {
+                const mode = Math.floor(nextRand() * 3);
+                if (mode === 0) {
+                    a = Math.floor(nextRand() * 45) + 10;
+                    b = Math.floor(nextRand() * 35) + 5;
+                    op = '+'; ans = a + b;
+                } else if (mode === 1) {
+                    a = Math.floor(nextRand() * 50) + 15;
+                    b = Math.floor(nextRand() * 25) + 4;
+                    op = '-'; ans = a - b;
+                } else {
+                    a = Math.floor(nextRand() * 14) + 3;
+                    b = Math.floor(nextRand() * 11) + 2;
+                    op = '×'; ans = a * b;
+                }
+            }
+
+            const choices = new Set([ans]);
+            while (choices.size < 4) {
+                const offset = (Math.floor(nextRand() * 11) - 5) || 2;
+                const fake = ans + offset;
+                if (fake >= 0) choices.add(fake);
+            }
+
+            const shuffled = [...choices].sort(() => nextRand() - 0.5);
+            const qEl = document.getElementById('mathQuestion');
+            const optEl = document.getElementById('mathOptions');
+            if (!qEl || !optEl) return;
+
+            qEl.textContent = `${a} ${op} ${b}`;
+            optEl.innerHTML = shuffled.map((val, i) => `
+                <button class="choice-btn" data-val="${val}">
+                    <span class="choice-key-tag">${i + 1}</span>${val}
+                </button>
+            `).join('');
+
+            optEl.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.onclick = () => {
+                    if (parseInt(btn.dataset.val) === ans) {
+                        mathScore++;
+                        playTone(780, 'triangle', 0.08);
+                        spawnFloatingPop('+1', 'var(--accent)');
+                    } else {
+                        mathScore = Math.max(0, mathScore - 1);
+                        triggerShake();
+                        playTone(170, 'sawtooth', 0.16);
+                        spawnFloatingPop('-1', 'var(--danger)');
+                    }
+                    document.getElementById('mathScoreEl').textContent = `Aciertos: ${mathScore}`;
+                    renderMathQuestion();
+                };
+            });
+        }
+
+        // ==========================================
+        // JUEGO 5: EFECTO STROOP (AVANZADO)
+        // ==========================================
+        const STROOP_COLORS = [
+            { name: 'ROJO', hex: '#ff3b5c' },
+            { name: 'AZUL', hex: '#00b4ff' },
+            { name: 'VERDE', hex: '#00e676' },
+            { name: 'AMARILLO', hex: '#ffd600' },
+            { name: 'MORADO', hex: '#c084fc' }
+        ];
+
+        function startStroopGame() {
+            stroopScore = 0;
+            stroopTimeLeft = 20;
+
+            gameStage.innerHTML = `
+                <div style="display: flex; justify-content: space-between; width: 100%; max-width: 400px; margin-bottom: 0.5rem; font-weight: 600;">
+                    <span id="stroopScoreEl">Puntos: 0</span>
+                    <span id="stroopTimerEl">Tiempo: 20s</span>
+                </div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="stroopBar"></div></div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.2rem;">¿DE QUÉ COLOR ESTÁ PINTADA LA PALABRA?</div>
+                <div id="stroopWord" style="font-size: 2.4rem; font-weight: 800; letter-spacing: 2px;">ROJO</div>
+                <div class="options-grid-2x2" id="stroopOptions"></div>
+            `;
+
+            renderStroopRound();
+
+            activeInterval = setInterval(() => {
+                stroopTimeLeft--;
+                const tEl = document.getElementById('stroopTimerEl');
+                const bar = document.getElementById('stroopBar');
+                if (tEl) tEl.textContent = `Tiempo: ${stroopTimeLeft}s`;
+                if (bar) bar.style.width = `${(stroopTimeLeft / 20) * 100}%`;
+
+                if (stroopTimeLeft <= 0) {
+                    clearAllTimers();
+                    saveRecord('Efecto Stroop', stroopScore, `${stroopScore} pts`);
+                    gameStage.innerHTML = `
+                        <div class="stage-icon">🎨</div>
+                        <div class="stage-main-text">${stroopScore} puntos</div>
+                        <div class="stage-sub-text">Prueba Stroop completada.</div>
+                        <button class="btn" style="margin-top: 1rem;" id="retryBtn">Repetir Prueba</button>
+                    `;
+                    document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startStroopGame(); };
+                }
+            }, 1000);
+        }
+
+        function renderStroopRound() {
+            const wordObj = STROOP_COLORS[Math.floor(nextRand() * STROOP_COLORS.length)];
+            let inkObj = STROOP_COLORS[Math.floor(nextRand() * STROOP_COLORS.length)];
+            if (inkObj.name === wordObj.name) {
+                inkObj = STROOP_COLORS[(STROOP_COLORS.indexOf(wordObj) + 1) % STROOP_COLORS.length];
+            }
+
+            const optionsSet = new Set([inkObj.name, wordObj.name]);
+            while (optionsSet.size < 4) {
+                optionsSet.add(STROOP_COLORS[Math.floor(nextRand() * STROOP_COLORS.length)].name);
+            }
+            const shuffled = [...optionsSet].sort(() => nextRand() - 0.5);
+
+            const wordEl = document.getElementById('stroopWord');
+            const optEl = document.getElementById('stroopOptions');
+            if (!wordEl || !optEl) return;
+
+            wordEl.textContent = wordObj.name;
+            wordEl.style.color = inkObj.hex;
+
+            optEl.innerHTML = shuffled.map((colorName, i) => `
+                <button class="choice-btn" data-cname="${colorName}">
+                    <span class="choice-key-tag">${i + 1}</span>${colorName}
+                </button>
+            `).join('');
+
+            optEl.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.onclick = () => {
+                    if (btn.dataset.cname === inkObj.name) {
+                        stroopScore++;
+                        playTone(820, 'triangle', 0.08);
+                        spawnFloatingPop('+1', 'var(--accent)');
+                    } else {
+                        stroopScore = Math.max(0, stroopScore - 1);
+                        triggerShake();
+                        playTone(170, 'sawtooth', 0.16);
+                        spawnFloatingPop('-1', 'var(--danger)');
+                    }
+                    document.getElementById('stroopScoreEl').textContent = `Puntos: ${stroopScore}`;
+                    renderStroopRound();
+                };
+            });
+        }
+
+        // ==========================================
+        // JUEGO 6: MATRIZ OCULTA (AVANZADO)
+        // ==========================================
+        function startMatrixGame() {
+            matrixLevel = 1;
+            nextMatrixStage();
+        }
+
+        function nextMatrixStage() {
+            const size = activeLevel === 'elite' ? 5 : activeLevel === 'pro' ? 4 : 3;
+            const totalCells = size * size;
+            const targetCount = Math.min(totalCells - 2, 2 + matrixLevel);
+
+            matrixTargets = [];
+            matrixFound = [];
+            matrixLock = true;
+
+            while (matrixTargets.length < targetCount) {
+                const r = Math.floor(nextRand() * totalCells);
+                if (!matrixTargets.includes(r)) matrixTargets.push(r);
+            }
+
+            let cells = '';
+            for (let i = 0; i < totalCells; i++) {
+                const isLit = matrixTargets.includes(i) ? 'lit' : '';
+                cells += `<div class="matrix-cell ${isLit}" data-midx="${i}"></div>`;
+            }
+
+            gameStage.innerHTML = `
+                <div style="margin-bottom: 0.8rem; font-weight: 600;" id="matrixStatus">Nivel ${matrixLevel} • Memoriza (${targetCount} celdas)</div>
+                <div class="matrix-board" id="hiddenMatrixBoard" style="grid-template-columns: repeat(${size}, 1fr);">${cells}</div>
+            `;
+
+            const peekTime = activeLevel === 'elite' ? 750 : activeLevel === 'pro' ? 1050 : 1400;
+
+            activeTimeout = setTimeout(() => {
+                document.querySelectorAll('#hiddenMatrixBoard .matrix-cell').forEach(c => c.classList.remove('lit'));
+                matrixLock = false;
+                const st = document.getElementById('matrixStatus');
+                if (st) st.textContent = `Nivel ${matrixLevel} • Selecciona las ${targetCount} celdas`;
+            }, peekTime);
+
+            document.getElementById('hiddenMatrixBoard').addEventListener('click', (e) => {
+                if (!e.target.classList.contains('matrix-cell') || matrixLock) return;
+                const idx = parseInt(e.target.dataset.midx);
+                if (matrixFound.includes(idx)) return;
+
+                if (matrixTargets.includes(idx)) {
+                    matrixFound.push(idx);
+                    e.target.classList.add('selected-cell');
+                    playTone(680, 'sine', 0.08);
+
+                    if (matrixFound.length === matrixTargets.length) {
+                        matrixLock = true;
+                        matrixLevel++;
+                        spawnFloatingPop('¡Nivel Superado!', 'var(--accent)');
+                        document.getElementById('matrixStatus').textContent = '¡Nivel superado!';
+                        activeTimeout = setTimeout(nextMatrixStage, 750);
+                    }
+                } else {
+                    matrixLock = true;
+                    e.target.classList.add('wrong-cell');
+                    triggerShake();
+                    playTone(160, 'sawtooth', 0.25);
+                    const cleared = matrixLevel - 1;
+                    saveRecord('Matriz Oculta', cleared, `Nivel ${cleared}`);
+
+                    setTimeout(() => {
+                        gameStage.innerHTML = `
+                            <div class="stage-icon">🧩</div>
+                            <div class="stage-main-text">Celda equivocada</div>
+                            <div class="stage-sub-text">Superaste ${cleared} nivel(es).</div>
+                            <button class="btn" style="margin-top: 1rem;" id="retryBtn">Jugar de Nuevo</button>
+                        `;
+                        document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startMatrixGame(); };
+                    }, 600);
+                }
+            });
+        }
+
+        // ==========================================
+        // JUEGO 7: SECUENCIA INVERSA (DIFÍCIL)
+        // ==========================================
+        function startReverseGame() {
+            reverseRound = 0;
+            nextReverseRound();
+        }
+
+        function nextReverseRound() {
+            reverseRound++;
+            reverseInput = [];
+            reverseLock = true;
+
+            const seqLength = Math.min(7, 2 + reverseRound);
+            reverseSeq = [];
+            for (let i = 0; i < seqLength; i++) {
+                reverseSeq.push(Math.floor(nextRand() * 9) + 1);
+            }
+
+            let cells = '';
+            for (let i = 1; i <= 9; i++) {
+                cells += `<div class="matrix-cell" data-rev-num="${i}">${i}</div>`;
+            }
+
+            gameStage.innerHTML = `
+                <div style="margin-bottom: 0.8rem; font-weight: 600;" id="revStatus">Ronda ${reverseRound} • Mira el orden (luego INVÉRTELO)</div>
+                <div class="matrix-board" id="revBoard" style="grid-template-columns: repeat(3, 1fr);">${cells}</div>
+            `;
+
+            const stepDelay = activeLevel === 'elite' ? 420 : activeLevel === 'pro' ? 560 : 720;
+
+            reverseSeq.forEach((num, idx) => {
+                setTimeout(() => {
+                    const cell = document.querySelector(`#revBoard .matrix-cell[data-rev-num="${num}"]`);
+                    if (cell) {
+                        playTone(400 + num * 40, 'sine', 0.1);
+                        cell.classList.add('lit');
+                        setTimeout(() => cell.classList.remove('lit'), stepDelay * 0.65);
+                    }
+                    if (idx === reverseSeq.length - 1) {
+                        setTimeout(() => {
+                            if (activeLevel === 'elite') {
+                                document.querySelectorAll('#revBoard .matrix-cell').forEach(c => c.textContent = '?');
+                            }
+                            reverseLock = false;
+                            const st = document.getElementById('revStatus');
+                            if (st) st.textContent = `¡Tu turno! Tócalos en ORDEN INVERSO (${seqLength} números)`;
+                        }, stepDelay * 0.8);
+                    }
+                }, (idx + 1) * stepDelay);
+            });
+
+            document.getElementById('revBoard').addEventListener('click', (e) => {
+                if (!e.target.classList.contains('matrix-cell') || reverseLock) return;
+                const picked = parseInt(e.target.dataset.revNum);
+                const expectedOrder = [...reverseSeq].reverse();
+                const currentStep = reverseInput.length;
+
+                if (picked === expectedOrder[currentStep]) {
+                    reverseInput.push(picked);
+                    e.target.classList.add('selected-cell');
+                    playTone(720, 'triangle', 0.08);
+                    setTimeout(() => e.target.classList.remove('selected-cell'), 200);
+
+                    if (reverseInput.length === expectedOrder.length) {
+                        reverseLock = true;
+                        spawnFloatingPop('¡Invertida!', 'var(--accent)');
+                        activeTimeout = setTimeout(nextReverseRound, 750);
+                    }
+                } else {
+                    reverseLock = true;
+                    e.target.classList.add('wrong-cell');
+                    triggerShake();
+                    playTone(150, 'sawtooth', 0.25);
+                    const score = Math.max(0, reverseRound - 1);
+                    saveRecord('Secuencia Inversa', score, `${score} rondas`);
+
+                    setTimeout(() => {
+                        gameStage.innerHTML = `
+                            <div class="stage-icon">🔄</div>
+                            <div class="stage-main-text">Orden incorrecto</div>
+                            <div class="stage-sub-text">Completaste ${score} ronda(s) en modo inverso.</div>
+                            <button class="btn" style="margin-top: 1rem;" id="retryBtn">Reintentar</button>
+                        `;
+                        document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startReverseGame(); };
+                    }, 550);
+                }
+            });
+        }
+
+        // ==========================================
+        // JUEGO 8: PARIDAD RELÁMPAGO (DIFÍCIL)
+        // ==========================================
+        function startParityGame() {
+            parityScore = 0;
+            parityTimeLeft = 20;
+
+            gameStage.innerHTML = `
+                <div style="display: flex; justify-content: space-between; width: 100%; max-width: 400px; margin-bottom: 0.5rem; font-weight: 600;">
+                    <span id="parityScoreEl">Puntos: 0</span>
+                    <span id="parityTimerEl">Tiempo: 20s</span>
+                </div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="parityBar"></div></div>
+                <div id="parityNumber" style="font-family: 'JetBrains Mono', monospace; font-size: 2.6rem; font-weight: 800;">42</div>
+                <div class="options-grid-2x2" id="parityOptions">
+                    <button class="choice-btn" data-parity="even"><span class="choice-key-tag">1 / A</span>PAR</button>
+                    <button class="choice-btn" data-parity="odd"><span class="choice-key-tag">2 / S</span>IMPAR</button>
+                </div>
+            `;
+
+            renderParityNumber();
+
+            activeInterval = setInterval(() => {
+                parityTimeLeft--;
+                const tEl = document.getElementById('parityTimerEl');
+                const bar = document.getElementById('parityBar');
+                if (tEl) tEl.textContent = `Tiempo: ${parityTimeLeft}s`;
+                if (bar) bar.style.width = `${(parityTimeLeft / 20) * 100}%`;
+
+                if (parityTimeLeft <= 0) {
+                    clearAllTimers();
+                    saveRecord('Paridad Relámpago', parityScore, `${parityScore} pts`);
+                    gameStage.innerHTML = `
+                        <div class="stage-icon">⚖️</div>
+                        <div class="stage-main-text">${parityScore} puntos</div>
+                        <div class="stage-sub-text">Tiempo agotado en Paridad Relámpago.</div>
+                        <button class="btn" style="margin-top: 1rem;" id="retryBtn">Jugar de Nuevo</button>
+                    `;
+                    document.getElementById('retryBtn').onclick = () => { resetDailyRng(); startParityGame(); };
+                }
+            }, 1000);
+        }
+
+        function renderParityNumber() {
+            const maxNum = activeLevel === 'elite' ? 999 : activeLevel === 'pro' ? 250 : 99;
+            parityCurrentNum = Math.floor(nextRand() * maxNum) + 1;
+            const numEl = document.getElementById('parityNumber');
+            const optEl = document.getElementById('parityOptions');
+            if (!numEl || !optEl) return;
+
+            numEl.textContent = parityCurrentNum;
+            const isEven = parityCurrentNum % 2 === 0;
+
+            optEl.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const userPickedEven = btn.dataset.parity === 'even';
+                    if (userPickedEven === isEven) {
+                        parityScore++;
+                        playTone(840, 'triangle', 0.07);
+                        spawnFloatingPop('+1', 'var(--accent)');
+                    } else {
+                        parityScore = Math.max(0, parityScore - 1);
+                        triggerShake();
+                        playTone(165, 'sawtooth', 0.16);
+                        spawnFloatingPop('-1', 'var(--danger)');
+                    }
+                    document.getElementById('parityScoreEl').textContent = `Puntos: ${parityScore}`;
+                    renderParityNumber();
+                };
+            });
+        }
+
+        // ==========================================
+        // GUARDADO, FLUJO DE 3 PARTIDAS Y EXPORTACIÓN
+        // ==========================================
+        function saveRecord(modeName, numericScore, formattedResult) {
+            const newEntry = {
+                id: Date.now(),
+                player: currentUser || 'Invitado',
+                mode: modeName,
+                modeKey: activeMode,
+                level: activeLevel.toUpperCase(),
+                score: numericScore,
+                resultText: formattedResult,
+                daily: isDailyChallenge,
+                timestamp: new Date().toLocaleString('es-CO', { hour12: false })
+            };
+
+            records.unshift(newEntry);
+            localStorage.setItem('reflex_records', JSON.stringify(records));
+            document.getElementById('lastScoreSummary').textContent = `Último resultado (${modeName}): ${formattedResult}`;
+
+            if (!currentUser) {
+                gamesPlayedStreak++;
+                localStorage.setItem('reflex_streak', String(gamesPlayedStreak));
+                syncUnlockState();
+
+                if (gamesPlayedStreak === 3) {
+                    setTimeout(() => {
+                        openLoginModal(
+                            '🎉 ¡3 partidas seguidas completadas!',
+                            'Inicia sesión ahora para guardar tus datos de forma segura y desbloquear los juegos más difíciles.'
+                        );
+                    }, 550);
+                }
+            }
+        }
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            if (records.length === 0) return showToast('Aún no hay partidas guardadas.');
+            const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'reflexmatrix_records.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Datos exportados en JSON');
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            if (records.length === 0) return showToast('Aún no hay partidas guardadas.');
+            const headers = ['Jugador', 'Juego', 'Nivel', 'Resultado', 'Fecha'];
+            const rows = records.map(r => `"${r.player}","${r.mode}","${r.level}","${r.resultText}","${r.timestamp}"`);
+            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'reflexmatrix_records.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Datos exportados en CSV');
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        // INICIALIZACIÓN
+        applyTheme(currentTheme);
+        updateAuthUI();
+        setupArenaScreen();
+    </script>
+</body>
+</html>
