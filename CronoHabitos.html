@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CronoHábito Studio — Hábitos, Enfoque y Niveles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background 0.4s ease, color 0.35s ease;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* TEMA 1: AMANECER CÁLIDO */
+        body[data-theme="amanecer"] {
+            background: radial-gradient(circle at 15% 10%, #fde68a 0%, #fffbeb 45%, #e2e8f0 100%);
+            color: #1e293b;
+            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-border: rgba(245, 158, 11, 0.25);
+            --sub-bg: rgba(248, 250, 252, 0.96);
+            --accent: #d97706;
+            --ring-track: #e2e8f0;
+            --ring-fill: #0d9488;
+        }
+
+        /* TEMA 2: BOSQUE PROFUNDO */
+        body[data-theme="bosque"] {
+            background: radial-gradient(circle at 20% 10%, #115e59 0%, #0f172a 65%, #020617 100%);
+            color: #f8fafc;
+            --panel-bg: rgba(15, 23, 42, 0.85);
+            --panel-border: rgba(45, 212, 191, 0.24);
+            --sub-bg: rgba(30, 41, 59, 0.88);
+            --accent: #14b8a6;
+            --ring-track: rgba(148, 163, 184, 0.2);
+            --ring-fill: #2dd4bf;
+        }
+
+        /* TEMA 3: NOCHE NEÓN (DESBLOQUEABLE CON 100 XP) */
+        body[data-theme="neon"] {
+            background: radial-gradient(circle at 80% 10%, #4c1d95 0%, #090d16 55%, #030712 100%);
+            color: #f3e8ff;
+            --panel-bg: rgba(17, 24, 39, 0.88);
+            --panel-border: rgba(217, 70, 239, 0.38);
+            --sub-bg: rgba(31, 41, 55, 0.88);
+            --accent: #e879f9;
+            --ring-track: rgba(217, 70, 239, 0.18);
+            --ring-fill: #22d3ee;
+        }
+
+        .panel-glass {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-item {
+            background: var(--sub-bg);
+            border: 1px solid var(--panel-border);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .ring-progress {
+            transition: stroke-dashoffset 0.5s linear, stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .heat-0 { background-color: rgba(148, 163, 184, 0.22); }
+        .heat-1 { background-color: #99f6e4; }
+        .heat-2 { background-color: #2dd4bf; }
+        .heat-3 { background-color: #0d9488; }
+        .heat-4 { background-color: #f59e0b; }
+
+        body[data-theme="neon"] .heat-1 { background-color: #4c1d95; }
+        body[data-theme="neon"] .heat-2 { background-color: #9333ea; }
+        body[data-theme="neon"] .heat-3 { background-color: #d946ef; }
+        body[data-theme="neon"] .heat-4 { background-color: #22d3ee; }
+
+        /* MODO PRESENTACIÓN / VISTA PORTAFOLIO (OCULTA CONTROLES SECUNDARIOS) */
+        body.modo-portafolio .ocultar-en-portafolio {
+            display: none !important;
+        }
+
+        .xp-pulse {
+            animation: xpGlow 0.55s ease;
+        }
+
+        @keyframes xpGlow {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .toast-pop {
+            animation: popIn 0.25s ease forwards;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body data-theme="amanecer" class="p-4 md:p-8 selection:bg-amber-300 selection:text-slate-950">
+
+    <!-- TOAST DE NOTIFICACIONES -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-[80] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/15 text-xs font-bold flex items-center gap-2 toast-pop">
+        <span id="toastIcon">✨</span>
+        <span id="toastMsg">Listo</span>
+    </div>
+
+    <!-- BARRA FLOTANTE PARA SALIR DE MODO PORTAFOLIO (SOLO VISIBLE EN ESE MODO) -->
+    <div id="barraSalirPortafolio" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] bg-slate-950/90 text-white px-5 py-2.5 rounded-full border border-white/20 shadow-2xl flex items-center gap-3 text-xs font-bold backdrop-blur-md">
+        <span>📸 Vista Portafolio activa (ideal para capturas)</span>
+        <button onclick="alternarModoPortafolio()" class="px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer">
+            Volver a edición
+        </button>
+    </div>
+
+    <!-- MODO ZEN PANTALLA COMPLETA -->
+    <div id="vistaModoZen" class="hidden fixed inset-0 z-[70] bg-slate-950/95 backdrop-blur-xl text-white flex flex-col items-center justify-center p-6 text-center">
+        <button onclick="salirModoZen()" class="absolute top-6 right-6 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer">
+            ✕ Salir de Modo Zen
+        </button>
+
+        <span class="text-xs font-extrabold uppercase tracking-[0.25em] text-teal-400 mb-3">Modo Enfoque Profundo</span>
+        <h2 id="zenHabitoTitulo" class="text-2xl md:text-3xl font-extrabold max-w-xl mb-8 text-slate-100">
+            Sesión libre de concentración
+        </h2>
+
+        <div class="relative w-64 h-64 flex items-center justify-center mb-8">
+            <svg class="w-full h-full" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" />
+                <circle id="zenRingCircle" class="ring-progress" cx="110" cy="110" r="96" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="zenTiempoDisplay" class="font-mono-num text-5xl font-bold tracking-tight">25:00</span>
+                <span id="zenEstadoTexto" class="text-xs text-slate-400 mt-1">Listo para comenzar</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 mb-6">
+            <button id="zenBtnToggle" onclick="alternarTimer()" class="px-8 py-3.5 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+                ▶ Iniciar sesión
+            </button>
+            <button onclick="reiniciarTimer()" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition cursor-pointer">
+                ↺ Reiniciar
+            </button>
+        </div>
+
+        <p class="italic text-sm text-slate-400 max-w-md">
+            "La constancia diaria transforma pequeñas horas en grandes proyectos."
+        </p>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="panel-glass rounded-3xl p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600">
+                        CronoHábito Studio
+                    </span>
+                    <span id="badgeRango" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-600">
+                        Nivel 1 · Aprendiz
+                    </span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-black tracking-tight">
+                    Hola, <span id="nombreUsuarioTexto">Invitado</span>
+                </h1>
+
+                <!-- BARRA DE XP -->
+                <div id="bloqueXP" class="max-w-md pt-1">
+                    <div class="flex justify-between text-[11px] font-bold opacity-75 mb-1">
+                        <span id="xpTexto">0 / 100 XP</span>
+                        <span id="unlockHint">100 XP desbloquea Tema Noche Neón</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-300/40 overflow-hidden">
+                        <div id="barraXP" class="h-full bg-gradient-to-r from-amber-500 to-teal-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- SELECTOR DE TEMAS -->
+                <div class="flex items-center gap-1 bg-slate-500/10 p-1 rounded-2xl">
+                    <button onclick="seleccionarTema('amanecer')" class="px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-white/60 hover:text-slate-900 transition cursor-pointer">
+                        ☀️ Amanecer
+                    </button>
+                    <button onclick="seleccionarTema('bosque')" class="px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                        🌲 Bosque
+                    </button>
+                    <button id="btnTemaNeon" onclick="seleccionarTema('neon')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                        🔒 Neón
+                    </button>
+                </div>
+
+                <button onclick="abrirFichaResumen()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer shadow-sm">
+                    🏆 Ficha Resumen
+                </button>
+                <button onclick="alternarModoPortafolio()" class="ocultar-en-portafolio px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition cursor-pointer">
+                    📸 Portafolio
+                </button>
+                <button onclick="entrarModoZen()" class="ocultar-en-portafolio px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
+                    🧘 Modo Zen
+                </button>
+                <button onclick="cargarDemoCompleta()" class="ocultar-en-portafolio px-3.5 py-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold transition cursor-pointer" title="Cargar datos visuales de ejemplo">
+                    ✨ Demo
+                </button>
+                <button onclick="abrirModalPerfil()" class="ocultar-en-portafolio px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition cursor-pointer">
+                    👤 Perfil
+                </button>
+                <button onclick="exportarJSON()" class="ocultar-en-portafolio px-3.5 py-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold transition cursor-pointer">
+                    ⬇ JSON
+                </button>
+                <label class="ocultar-en-portafolio px-3.5 py-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold transition cursor-pointer">
+                    ⬆ Importar
+                    <input type="file" accept=".json" onchange="importarJSON(event)" class="hidden">
+                </label>
+            </div>
+        </header>
+
+        <!-- GRID PRINCIPAL -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- COLUMNA IZQUIERDA: TEMPORIZADOR SVG + AUDIO + MAPA DE CALOR -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- TEMPORIZADOR CIRCULAR -->
+                <section class="panel-glass rounded-3xl p-6 text-center flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600">Temporizador Circular</span>
+                        <span id="estadoTimerBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-500/15">En pausa</span>
+                    </div>
+
+                    <!-- ANILLO SVG -->
+                    <div class="relative w-52 h-52 my-3 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 220 220">
+                            <circle cx="110" cy="110" r="94" fill="none" stroke="var(--ring-track)" stroke-width="12" />
+                            <circle
+                                id="ringCircle"
+                                class="ring-progress"
+                                cx="110" cy="110" r="94"
+                                fill="none"
+                                stroke="var(--ring-fill)"
+                                stroke-width="12"
+                                stroke-linecap="round"
+                                stroke-dasharray="590.62"
+                                stroke-dashoffset="0"
+                            />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="displayTiempo" class="font-mono-num text-4xl font-bold tracking-tight">25:00</span>
+                            <span class="text-[11px] opacity-70 mt-1">+50 XP al completar</span>
+                        </div>
+                    </div>
+
+                    <p id="habitoActivoLabel" class="text-xs font-semibold opacity-80 mb-4 px-3 py-1.5 rounded-xl bg-slate-500/10 max-w-full truncate">
+                        🎯 Enfoque libre (elige un hábito de la lista)
+                    </p>
+
+                    <!-- SELECTOR DE MINUTOS -->
+                    <div class="flex gap-2 mb-4">
+                        <button onclick="ajustarMinutos(15)" class="px-3 py-1.5 rounded-xl bg-slate-500/15 hover:bg-amber-500 hover:text-white text-xs font-bold transition cursor-pointer">15m</button>
+                        <button onclick="ajustarMinutos(25)" class="px-3 py-1.5 rounded-xl bg-slate-500/15 hover:bg-amber-500 hover:text-white text-xs font-bold transition cursor-pointer">25m</button>
+                        <button onclick="ajustarMinutos(45)" class="px-3 py-1.5 rounded-xl bg-slate-500/15 hover:bg-amber-500 hover:text-white text-xs font-bold transition cursor-pointer">45m</button>
+                        <button onclick="ajustarMinutos(60)" class="px-3 py-1.5 rounded-xl bg-slate-500/15 hover:bg-amber-500 hover:text-white text-xs font-bold transition cursor-pointer">60m</button>
+                    </div>
+
+                    <!-- BOTONES TIMER -->
+                    <div class="flex gap-2.5 w-full mb-5">
+                        <button id="btnToggleTimer" onclick="alternarTimer()" class="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition cursor-pointer shadow-md">
+                            ▶ Iniciar
+                        </button>
+                        <button onclick="reiniciarTimer()" class="px-4 py-3 rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 font-bold text-sm transition cursor-pointer">
+                            ↺
+                        </button>
+                    </div>
+
+                    <!-- SONIDO AMBIENTAL WEB AUDIO API -->
+                    <div class="w-full pt-4 border-t border-slate-400/20 flex items-center justify-between gap-2 text-xs">
+                        <span class="font-bold opacity-80">🎧 Ambiente:</span>
+                        <div class="flex gap-1.5">
+                            <button id="btnAudioOff" onclick="cambiarSonidoAmbiente('off')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold cursor-pointer">Silencio</button>
+                            <button id="btnAudioLluvia" onclick="cambiarSonidoAmbiente('lluvia')" class="px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold cursor-pointer">🌧️ Lluvia</button>
+                            <button id="btnAudioBlanco" onclick="cambiarSonidoAmbiente('blanco')" class="px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold cursor-pointer">🌊 Brisa</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ESTADÍSTICAS Y MAPA DE CALOR DE 28 DÍAS -->
+                <section class="panel-glass rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Constancia (Últimos 28 días)</h2>
+                        <span id="porcentajeHoyBadge" class="text-xs font-extrabold text-teal-600">0% hoy</span>
+                    </div>
+
+                    <!-- TARJETAS DE MÉTRICAS -->
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="card-item rounded-2xl p-3">
+                            <div id="statCompletadosHoy" class="text-xl font-black text-amber-600">0/0</div>
+                            <div class="text-[11px] opacity-70 font-semibold">Hoy</div>
+                        </div>
+                        <div class="card-item rounded-2xl p-3">
+                            <div id="statRachaMax" class="text-xl font-black text-teal-600">0d</div>
+                            <div class="text-[11px] opacity-70 font-semibold">Racha máx.</div>
+                        </div>
+                        <div class="card-item rounded-2xl p-3">
+                            <div id="statMinutosTotales" class="text-xl font-black text-purple-600">0m</div>
+                            <div class="text-[11px] opacity-70 font-semibold">Enfocado</div>
+                        </div>
+                    </div>
+
+                    <!-- CUADRÍCULA DE CALOR 7x4 -->
+                    <div>
+                        <div id="mapaCalorGrid" class="grid grid-cols-7 gap-2"></div>
+                        <div class="flex items-center justify-between text-[10px] opacity-65 mt-2">
+                            <span>Hace 4 semanas</span>
+                            <div class="flex items-center gap-1">
+                                <span>Menos</span>
+                                <span class="w-2.5 h-2.5 rounded-sm heat-0 inline-block"></span>
+                                <span class="w-2.5 h-2.5 rounded-sm heat-1 inline-block"></span>
+                                <span class="w-2.5 h-2.5 rounded-sm heat-2 inline-block"></span>
+                                <span class="w-2.5 h-2.5 rounded-sm heat-3 inline-block"></span>
+                                <span class="w-2.5 h-2.5 rounded-sm heat-4 inline-block"></span>
+                                <span>Más</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA: GESTOR DE HÁBITOS CON SUB-TAREAS -->
+            <div class="lg:col-span-7">
+                <section class="panel-glass rounded-3xl p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-black">Mis Hábitos y Bloques</h2>
+                            <p class="text-xs opacity-70">Completa hábitos (+25 XP) o divide cada uno en micro-pasos.</p>
+                        </div>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 self-start">
+                            🔥 Racha activa
+                        </span>
+                    </div>
+
+                    <!-- FORMULARIO NUEVO HÁBITO -->
+                    <div class="ocultar-en-portafolio grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input
+                            id="inputNuevoHabito"
+                            type="text"
+                            placeholder="Ej. Programar proyecto web, Leer 15 páginas..."
+                            class="sm:col-span-6 px-4 py-3 rounded-xl bg-white/90 text-slate-900 border border-slate-200 text-sm outline-none focus:border-teal-500"
+                            onkeydown="if(event.key==='Enter') crearHabito()"
+                        />
+                        <select id="selectCatHabito" class="sm:col-span-3 px-3 py-3 rounded-xl bg-white/90 text-slate-900 border border-slate-200 text-xs font-bold outline-none">
+                            <option value="Estudio">💻 Estudio</option>
+                            <option value="Mañana">🌅 Mañana</option>
+                            <option value="Bienestar">🌿 Bienestar</option>
+                            <option value="Creatividad">🎨 Creatividad</option>
+                        </select>
+                        <button onclick="crearHabito()" class="sm:col-span-3 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition cursor-pointer shadow">
+                            + Añadir
+                        </button>
+                    </div>
+
+                    <!-- FILTROS DE CATEGORÍA -->
+                    <div id="filtrosCategoria" class="flex flex-wrap gap-2"></div>
+
+                    <!-- LISTA DE HÁBITOS -->
+                    <ul id="listaHabitos" class="space-y-3.5"></ul>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FICHA RESUMEN DE PROGRESO PARA COMPARTIR / PORTAFOLIO -->
+    <div id="modalFichaResumen" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[65] flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-md w-full p-6 md:p-7 space-y-5 shadow-2xl border border-white/15 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">CronoHábito Studio · Ficha</span>
+                <button onclick="cerrarFichaResumen()" class="w-8 h-8 rounded-full hover:bg-white/10 font-bold text-slate-300 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-teal-900/80 via-slate-900 to-purple-950/80 border border-white/15 space-y-4">
+                <div>
+                    <div id="fichaRango" class="text-xs font-bold text-teal-300">Nivel 1 · Aprendiz</div>
+                    <h3 id="fichaUsuario" class="text-2xl font-black tracking-tight mt-0.5">Invitado</h3>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                        <div id="fichaXP" class="text-lg font-black text-amber-400">0 XP</div>
+                        <div class="text-[10px] text-slate-300">Experiencia</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                        <div id="fichaRacha" class="text-lg font-black text-teal-300">0d</div>
+                        <div class="text-[10px] text-slate-300">Racha máx.</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                        <div id="fichaMinutos" class="text-lg font-black text-fuchsia-300">0m</div>
+                        <div class="text-[10px] text-slate-300">Enfocado</div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-300 pt-1 border-t border-white/10">
+                    <span class="font-bold text-white">Hábito destacado:</span>
+                    <span id="fichaHabitoDestacado">—</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 justify-end">
+                <button onclick="descargarFichaTXT()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
+                    📄 Descargar .txt
+                </button>
+                <button onclick="copiarFichaResumen()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+                    📋 Copiar resumen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PERFIL / LOGIN -->
+    <div id="modalPerfil" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-black">Perfil y Progreso Local</h3>
+                <button onclick="cerrarModalPerfil()" class="w-8 h-8 rounded-full hover:bg-slate-100 font-bold text-slate-500 cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-slate-500">Tu nombre, XP, logros y hábitos se guardan automáticamente en este navegador.</p>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre para mostrar</label>
+                <input id="inputPerfilNombre" type="text" placeholder="Tu nombre o alias..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-teal-600" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <div class="font-bold text-slate-800">Insignias desbloqueadas:</div>
+                <div id="listaInsigniasModal" class="text-slate-600"></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="cerrarModalPerfil()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+                <button onclick="guardarPerfil()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer">Guardar perfil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'cronoHabitoStudio_pro_v2';
+        const LEGACY_KEY = 'cronoHabitoStudio_pro_v1';
+        const CATEGORIAS = ['Todos', 'Estudio', 'Mañana', 'Bienestar', 'Creatividad'];
+        const CIRCUNFERENCIA = 2 * Math.PI * 94;
+        const CIRCUNFERENCIA_ZEN = 2 * Math.PI * 96;
+
+        function fechaClave(offsetDias = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDias);
+            return d.toISOString().slice(0, 10);
+        }
+
+        function crearEstadoInicial() {
+            return {
+                usuario: 'Invitado',
+                tema: 'amanecer',
+                filtro: 'Todos',
+                xp: 40,
+                minutosBase: 25,
+                minutosEnfocados: 25,
+                sesionesCompletadas: 1,
+                habitoActivoId: 1,
+                historialDias: {
+                    [fechaClave(-6)]: 2,
+                    [fechaClave(-5)]: 3,
+                    [fechaClave(-3)]: 1,
+                    [fechaClave(-2)]: 4,
+                    [fechaClave(-1)]: 2,
+                    [fechaClave(0)]: 1
+                },
+                habitos: [
+                    {
+                        id: 1,
+                        titulo: 'Construir interfaz interactiva en HTML/CSS/JS',
+                        categoria: 'Estudio',
+                        racha: 4,
+                        hechoHoy: false,
+                        abierto: true,
+                        subtareas: [
+                            { id: 101, texto: 'Diseñar tarjetas y jerarquía visual', hecha: true },
+                            { id: 102, texto: 'Conectar persistencia en localStorage', hecha: false }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        titulo: 'Rutina matutina sin pantallas (15 min)',
+                        categoria: 'Mañana',
+                        racha: 6,
+                        hechoHoy: true,
+                        abierto: false,
+                        subtareas: [
+                            { id: 201, texto: 'Vaso de agua y estiramiento', hecha: true }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        titulo: 'Bocetar ideas para próximo proyecto visual',
+                        categoria: 'Creatividad',
+                        racha: 2,
+                        hechoHoy: false,
+                        abierto: false,
+                        subtareas: []
+                    }
+                ]
+            };
+        }
+
+        let estado = crearEstadoInicial();
+        let segundosRestantes = 25 * 60;
+        let intervalo = null;
+        let toastTimer = null;
+
+        /* AUDIO AMBIENTAL CON WEB AUDIO API */
+        let audioCtx = null;
+        let ruidoNode = null;
+        let filtroNode = null;
+        let gainNode = null;
+
+        function asegurarAudioCtx() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function detenerRuidoAmbiente() {
+            if (ruidoNode) {
+                try { ruidoNode.stop(); } catch (e) {}
+                ruidoNode.disconnect();
+                ruidoNode = null;
+            }
+            if (filtroNode) {
+                filtroNode.disconnect();
+                filtroNode = null;
+            }
+            if (gainNode) {
+                gainNode.disconnect();
+                gainNode = null;
+            }
+        }
+
+        function cambiarSonidoAmbiente(tipo) {
+            detenerRuidoAmbiente();
+
+            document.getElementById('btnAudioOff').className = tipo === 'off'
+                ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold cursor-pointer';
+            document.getElementById('btnAudioLluvia').className = tipo === 'lluvia'
+                ? 'px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold cursor-pointer';
+            document.getElementById('btnAudioBlanco').className = tipo === 'blanco'
+                ? 'px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold cursor-pointer';
+
+            if (tipo === 'off') return;
+
+            asegurarAudioCtx();
+            const bufferSize = audioCtx.sampleRate * 2;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            ruidoNode = audioCtx.createBufferSource();
+            ruidoNode.buffer = buffer;
+            ruidoNode.loop = true;
+
+            filtroNode = audioCtx.createBiquadFilter();
+            filtroNode.type = 'lowpass';
+            filtroNode.frequency.value = tipo === 'lluvia' ? 420 : 950;
+
+            gainNode = audioCtx.createGain();
+            gainNode.gain.value = tipo === 'lluvia' ? 0.06 : 0.035;
+
+            ruidoNode.connect(filtroNode);
+            filtroNode.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            ruidoNode.start();
+            mostrarToast(tipo === 'lluvia' ? 'Sonido de lluvia suave activado' : 'Brisa ambiental activada', '🎧');
+        }
+
+        function tocarCampanaZen() {
+            try {
+                asegurarAudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(264, audioCtx.currentTime + 1.4);
+
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.5);
+            } catch (e) {}
+        }
+
+        function mostrarToast(msg, icon = '✨') {
+            const t = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function escaparHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function cargarDatos() {
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    estado = { ...estado, ...parsed };
+                } catch (e) {}
+            }
+            segundosRestantes = (estado.minutosBase || 25) * 60;
+        }
+
+        function guardarDatos() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        }
+
+        /* MODO PRESENTACIÓN / VISTA PORTAFOLIO */
+        function alternarModoPortafolio() {
+            document.body.classList.toggle('modo-portafolio');
+            const activo = document.body.classList.contains('modo-portafolio');
+            const barra = document.getElementById('barraSalirPortafolio');
+            if (activo) {
+                barra.classList.remove('hidden');
+            } else {
+                barra.classList.add('hidden');
+            }
+        }
+
+        /* CARGAR DEMO COMPLETA PARA CAPTURAS */
+        function cargarDemoCompleta() {
+            pausarTimer();
+            const historialDemo = {};
+            for (let i = -27; i <= 0; i++) {
+                historialDemo[fechaClave(i)] = (Math.abs(i * 3 + 2) % 5);
+            }
+            historialDemo[fechaClave(0)] = 4;
+
+            estado = {
+                usuario: 'Andrés Studio',
+                tema: 'neon',
+                filtro: 'Todos',
+                xp: 245,
+                minutosBase: 25,
+                minutosEnfocados: 175,
+                sesionesCompletadas: 7,
+                habitoActivoId: 10,
+                historialDias: historialDemo,
+                habitos: [
+                    {
+                        id: 10,
+                        titulo: 'Diseñar UI interactiva con animaciones CSS y SVG',
+                        categoria: 'Estudio',
+                        racha: 9,
+                        hechoHoy: true,
+                        abierto: true,
+                        subtareas: [
+                            { id: 1001, texto: 'Anillo circular SVG con progreso en tiempo real', hecha: true },
+                            { id: 1002, texto: 'Sistema de XP y desbloqueo de tema Noche Neón', hecha: true },
+                            { id: 1003, texto: 'Exportar captura para portafolio en Pinterest', hecha: false }
+                        ]
+                    },
+                    {
+                        id: 11,
+                        titulo: 'Bloque de lectura técnica y arquitectura front-end',
+                        categoria: 'Mañana',
+                        racha: 7,
+                        hechoHoy: true,
+                        abierto: false,
+                        subtareas: [
+                            { id: 1101, texto: 'Anotar patrones de estado limpio', hecha: true }
+                        ]
+                    },
+                    {
+                        id: 12,
+                        titulo: 'Caminata y descanso visual lejos del monitor',
+                        categoria: 'Bienestar',
+                        racha: 5,
+                        hechoHoy: true,
+                        abierto: false,
+                        subtareas: []
+                    },
+                    {
+                        id: 13,
+                        titulo: 'Explorar paletas de color y micro-interacciones',
+                        categoria: 'Creatividad',
+                        racha: 4,
+                        hechoHoy: false,
+                        abierto: false,
+                        subtareas: []
+                    }
+                ]
+            };
+            segundosRestantes = 18 * 60 + 42;
+            guardarDatos();
+            inicializarUI();
+            mostrarToast('Demo de portafolio cargada con Tema Neón activo', '✨');
+        }
+
+        /* NIVELES, XP Y TEMA NEÓN DESBLOQUEABLE */
+        function neonDesbloqueado() {
+            return (estado.xp || 0) >= 100 || (estado.sesionesCompletadas || 0) >= 2;
+        }
+
+        function obtenerInfoNivel() {
+            const xp = estado.xp || 0;
+            const nivel = Math.floor(xp / 100) + 1;
+            const progresoNivel = xp % 100;
+            const rangos = ['Aprendiz', 'Constante', 'Estratega', 'Arquitecto', 'Maestro del Enfoque'];
+            const tituloRango = rangos[Math.min(nivel - 1, rangos.length - 1)];
+            return { xp, nivel, progresoNivel, tituloRango };
+        }
+
+        function ganarXP(cantidad, motivo) {
+            const antesDesbloqueado = neonDesbloqueado();
+            estado.xp = (estado.xp || 0) + cantidad;
+            guardarDatos();
+            actualizarBarraNivel();
+
+            const bloque = document.getElementById('bloqueXP');
+            bloque.classList.remove('xp-pulse');
+            void bloque.offsetWidth;
+            bloque.classList.add('xp-pulse');
+
+            if (!antesDesbloqueado && neonDesbloqueado()) {
+                mostrarToast('¡Desbloqueaste el tema exclusivo Noche Neón!', '🎉');
+            } else {
+                mostrarToast(`+${cantidad} XP · ${motivo}`, '⚡');
+            }
+        }
+
+        function actualizarBarraNivel() {
+            const { xp, nivel, progresoNivel, tituloRango } = obtenerInfoNivel();
+
+            document.getElementById('badgeRango').textContent = `Nivel ${nivel} · ${tituloRango}`;
+            document.getElementById('xpTexto').textContent = `${xp} XP totales (${progresoNivel}/100 para Nivel ${nivel + 1})`;
+            document.getElementById('barraXP').style.width = `${progresoNivel}%`;
+
+            const desbloqueado = neonDesbloqueado();
+            const btnNeon = document.getElementById('btnTemaNeon');
+            btnNeon.textContent = desbloqueado ? '⚡ Neón' : '🔒 Neón';
+            document.getElementById('unlockHint').textContent = desbloqueado
+                ? 'Tema Noche Neón desbloqueado ✨'
+                : `Faltan ${Math.max(0, 100 - xp)} XP para Tema Neón`;
+        }
+
+        function seleccionarTema(tema) {
+            if (tema === 'neon' && !neonDesbloqueado()) {
+                mostrarToast('Completa hábitos o sesiones hasta 100 XP para desbloquear Neón.', '🔒');
+                return;
+            }
+            estado.tema = tema;
+            document.body.setAttribute('data-theme', tema);
+            guardarDatos();
+        }
+
+        /* TEMPORIZADOR CIRCULAR Y MODO ZEN */
+        function actualizarDisplayReloj() {
+            const totalSegs = (estado.minutosBase || 25) * 60;
+            const mins = String(Math.floor(segundosRestantes / 60)).padStart(2, '0');
+            const segs = String(segundosRestantes % 60).padStart(2, '0');
+            const texto = `${mins}:${segs}`;
+
+            document.getElementById('displayTiempo').textContent = texto;
+            document.getElementById('zenTiempoDisplay').textContent = texto;
+
+            const fraccion = totalSegs > 0 ? Math.min(1, segundosRestantes / totalSegs) : 1;
+            const offset = CIRCUNFERENCIA * (1 - fraccion);
+            const offsetZen = CIRCUNFERENCIA_ZEN * (1 - fraccion);
+
+            document.getElementById('ringCircle').style.strokeDashoffset = offset;
+            document.getElementById('zenRingCircle').style.strokeDashoffset = offsetZen;
+        }
+
+        function ajustarMinutos(mins) {
+            pausarTimer();
+            estado.minutosBase = mins;
+            segundosRestantes = mins * 60;
+            guardarDatos();
+            actualizarDisplayReloj();
+        }
+
+        function alternarTimer() {
+            if (intervalo) {
+                pausarTimer();
+                return;
+            }
+            document.getElementById('btnToggleTimer').textContent = '⏸ Pausar';
+            document.getElementById('zenBtnToggle').textContent = '⏸ Pausar sesión';
+            document.getElementById('estadoTimerBadge').textContent = 'En curso';
+            document.getElementById('zenEstadoTexto').textContent = 'Mantén el foco en una sola cosa';
+
+            intervalo = setInterval(() => {
+                if (segundosRestantes > 0) {
+                    segundosRestantes--;
+                    actualizarDisplayReloj();
+                } else {
+                    completarSesionEnfoque();
+                }
+            }, 1000);
+        }
+
+        function pausarTimer() {
+            clearInterval(intervalo);
+            intervalo = null;
+            document.getElementById('btnToggleTimer').textContent = '▶ Iniciar';
+            document.getElementById('zenBtnToggle').textContent = '▶ Reanudar';
+            document.getElementById('estadoTimerBadge').textContent = 'En pausa';
+            document.getElementById('zenEstadoTexto').textContent = 'Sesión en pausa';
+        }
+
+        function reiniciarTimer() {
+            pausarTimer();
+            segundosRestantes = (estado.minutosBase || 25) * 60;
+            document.getElementById('zenBtnToggle').textContent = '▶ Iniciar sesión';
+            document.getElementById('zenEstadoTexto').textContent = 'Listo para comenzar';
+            actualizarDisplayReloj();
+        }
+
+        function completarSesionEnfoque() {
+            pausarTimer();
+            tocarCampanaZen();
+            const mins = estado.minutosBase || 25;
+            estado.minutosEnfocados = (estado.minutosEnfocados || 0) + mins;
+            estado.sesionesCompletadas = (estado.sesionesCompletadas || 0) + 1;
+
+            if (estado.habitoActivoId) {
+                const h = estado.habitos.find(x => x.id === estado.habitoActivoId);
+                if (h && !h.hechoHoy) {
+                    marcarHabitoHecho(h.id, true);
+                }
+            }
+
+            segundosRestantes = mins * 60;
+            guardarDatos();
+            actualizarDisplayReloj();
+            actualizarEstadisticas();
+            ganarXP(50, `Bloque de ${mins} min completado`);
+        }
+
+        function entrarModoZen() {
+            document.getElementById('vistaModoZen').classList.remove('hidden');
+            actualizarHabitoActivoUI();
+            actualizarDisplayReloj();
+        }
+
+        function salirModoZen() {
+            document.getElementById('vistaModoZen').classList.add('hidden');
+        }
+
+        /* HÁBITOS, SUB-TAREAS Y ESTADÍSTICAS */
+        function actualizarHabitoActivoUI() {
+            const h = estado.habitos.find(x => x.id === estado.habitoActivoId);
+            const label = h ? `🎯 Enfocando: ${h.titulo}` : '🎯 Enfoque libre (elige un hábito de la lista)';
+            document.getElementById('habitoActivoLabel').textContent = label;
+            document.getElementById('zenHabitoTitulo').textContent = h ? h.titulo : 'Sesión libre de concentración';
+        }
+
+        function enfocarHabito(id) {
+            estado.habitoActivoId = id;
+            guardarDatos();
+            actualizarHabitoActivoUI();
+            renderizarHabitos();
+            mostrarToast('Hábito vinculado al temporizador', '🎯');
+        }
+
+        function crearHabito() {
+            const input = document.getElementById('inputNuevoHabito');
+            const select = document.getElementById('selectCatHabito');
+            const titulo = input.value.trim();
+            if (!titulo) {
+                mostrarToast('Escribe el nombre del hábito.', '✍️');
+                input.focus();
+                return;
+            }
+
+            const nuevo = {
+                id: Date.now(),
+                titulo,
+                categoria: select.value,
+                racha: 1,
+                hechoHoy: false,
+                abierto: true,
+                subtareas: []
+            };
+            estado.habitos.unshift(nuevo);
+            if (!estado.habitoActivoId) estado.habitoActivoId = nuevo.id;
+            input.value = '';
+            guardarDatos();
+            actualizarHabitoActivoUI();
+            actualizarEstadisticas();
+            renderizarHabitos();
+            mostrarToast('Hábito añadido a tu tablero');
+        }
+
+        function marcarHabitoHecho(id, silencioso = false) {
+            const h = estado.habitos.find(x => x.id === id);
+            if (!h) return;
+
+            h.hechoHoy = !h.hechoHoy;
+            const hoy = fechaClave(0);
+            const actuales = estado.historialDias[hoy] || 0;
+
+            if (h.hechoHoy) {
+                h.racha = (h.racha || 0) + 1;
+                estado.historialDias[hoy] = actuales + 1;
+                if (!silencioso) ganarXP(25, 'Hábito completado');
+            } else {
+                h.racha = Math.max(0, (h.racha || 1) - 1);
+                estado.historialDias[hoy] = Math.max(0, actuales - 1);
+            }
+
+            guardarDatos();
+            actualizarEstadisticas();
+            renderizarHabitos();
+        }
+
+        function eliminarHabito(id) {
+            estado.habitos = estado.habitos.filter(x => x.id !== id);
+            if (estado.habitoActivoId === id) {
+                estado.habitoActivoId = estado.habitos[0]?.id || null;
+            }
+            guardarDatos();
+            actualizarHabitoActivoUI();
+            actualizarEstadisticas();
+            renderizarHabitos();
+            mostrarToast('Hábito eliminado', '🗑️');
+        }
+
+        function toggleAcordeonSubtareas(id) {
+            const h = estado.habitos.find(x => x.id === id);
+            if (!h) return;
+            h.abierto = !h.abierto;
+            guardarDatos();
+            renderizarHabitos();
+        }
+
+        function agregarSubtarea(idHabito) {
+            const input = document.getElementById(`subInput-${idHabito}`);
+            const texto = input ? input.value.trim() : '';
+            if (!texto) return;
+
+            const h = estado.habitos.find(x => x.id === idHabito);
+            if (!h) return;
+            h.subtareas = h.subtareas || [];
+            h.subtareas.push({ id: Date.now(), texto, hecha: false });
+            h.abierto = true;
+            guardarDatos();
+            renderizarHabitos();
+        }
+
+        function toggleSubtarea(idHabito, idSub) {
+            const h = estado.habitos.find(x => x.id === idHabito);
+            const s = h?.subtareas?.find(x => x.id === idSub);
+            if (!s) return;
+            s.hecha = !s.hecha;
+            if (s.hecha) ganarXP(5, 'Micro-paso completado');
+            guardarDatos();
+            renderizarHabitos();
+        }
+
+        function renderizarFiltros() {
+            const cont = document.getElementById('filtrosCategoria');
+            cont.innerHTML = CATEGORIAS.map(cat => {
+                const activo = estado.filtro === cat;
+                return `
+                    <button
+                        onclick="cambiarFiltro('${cat}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                            activo
+                                ? 'bg-teal-600 text-white shadow'
+                                : 'bg-slate-500/15 hover:bg-slate-500/25'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function cambiarFiltro(cat) {
+            estado.filtro = cat;
+            guardarDatos();
+            renderizarFiltros();
+            renderizarHabitos();
+        }
+
+        function renderizarHabitos() {
+            const ul = document.getElementById('listaHabitos');
+            const filtrados = estado.habitos.filter(h => estado.filtro === 'Todos' || h.categoria === estado.filtro);
+
+            if (filtrados.length === 0) {
+                ul.innerHTML = `<li class="p-8 rounded-2xl border border-dashed border-slate-400/40 text-center text-xs opacity-70">No hay hábitos en esta categoría.</li>`;
+                return;
+            }
+
+            ul.innerHTML = filtrados.map(h => {
+                const esActivo = estado.habitoActivoId === h.id;
+                const subs = h.subtareas || [];
+                const subsHechas = subs.filter(s => s.hecha).length;
+                const pctSub = subs.length > 0 ? Math.round((subsHechas / subs.length) * 100) : (h.hechoHoy ? 100 : 0);
+
+                return `
+                    <li class="card-item rounded-2xl p-4 space-y-3 ${esActivo ? 'ring-2 ring-teal-500' : ''}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600">
+                                        ${escaparHTML(h.categoria)}
+                                    </span>
+                                    <span class="text-xs font-bold opacity-75">🔥 ${h.racha}d</span>
+                                    ${esActivo ? '<span class="text-[11px] font-bold text-teal-600">● En timer</span>' : ''}
+                                </div>
+                                <h3 class="font-bold text-sm md:text-base ${h.hechoHoy ? 'line-through opacity-60' : ''}">
+                                    ${escaparHTML(h.titulo)}
+                                </h3>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <button onclick="toggleAcordeonSubtareas(${h.id})" class="px-2.5 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold cursor-pointer">
+                                    📋 Pasos (${subsHechas}/${subs.length})
+                                </button>
+                                <button onclick="enfocarHabito(${h.id})" class="px-2.5 py-1.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-600 text-xs font-bold cursor-pointer">
+                                    🎯 Enfocar
+                                </button>
+                                <button onclick="marcarHabitoHecho(${h.id})" class="px-3 py-1.5 rounded-xl ${h.hechoHoy ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'} text-xs font-bold cursor-pointer">
+                                    ${h.hechoHoy ? '✓ Hecho' : 'Completar'}
+                                </button>
+                                <button onclick="eliminarHabito(${h.id})" class="ocultar-en-portafolio px-2 py-1.5 rounded-xl text-rose-500 hover:bg-rose-500/10 text-xs font-bold cursor-pointer">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- MINI BARRA DE PROGRESO DE PASOS -->
+                        <div class="w-full h-1.5 rounded-full bg-slate-400/20 overflow-hidden">
+                            <div class="h-full bg-teal-500 transition-all duration-300" style="width: ${pctSub}%"></div>
+                        </div>
+
+                        <!-- PANEL DESPLEGABLE DE SUB-TAREAS -->
+                        ${h.abierto ? `
+                            <div class="pt-2 border-t border-slate-400/20 space-y-2">
+                                <div class="ocultar-en-portafolio flex gap-2">
+                                    <input
+                                        id="subInput-${h.id}"
+                                        type="text"
+                                        placeholder="Añadir micro-paso..."
+                                        onkeydown="if(event.key==='Enter') agregarSubtarea(${h.id})"
+                                        class="flex-1 px-3 py-1.5 rounded-xl bg-white/90 text-slate-900 border border-slate-200 text-xs outline-none"
+                                    />
+                                    <button onclick="agregarSubtarea(${h.id})" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                                        + Paso
+                                    </button>
+                                </div>
+                                ${subs.length > 0 ? `
+                                    <div class="space-y-1.5 pl-1">
+                                        ${subs.map(s => `
+                                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                                <input type="checkbox" ${s.hecha ? 'checked' : ''} onchange="toggleSubtarea(${h.id}, ${s.id})" class="rounded accent-teal-600" />
+                                                <span class="${s.hecha ? 'line-through opacity-55' : ''}">${escaparHTML(s.texto)}</span>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                ` : '<p class="text-[11px] opacity-60">Divide este hábito en pasos pequeños para avanzar sin fricción.</p>'}
+                            </div>
+                        ` : ''}
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function actualizarEstadisticas() {
+            const total = estado.habitos.length;
+            const hechos = estado.habitos.filter(h => h.hechoHoy).length;
+            const pct = total > 0 ? Math.round((hechos / total) * 100) : 0;
+            const rachaMax = estado.habitos.reduce((max, h) => Math.max(max, h.racha || 0), 0);
+
+            document.getElementById('statCompletadosHoy').textContent = `${hechos}/${total}`;
+            document.getElementById('porcentajeHoyBadge').textContent = `${pct}% hoy`;
+            document.getElementById('statRachaMax').textContent = `${rachaMax}d`;
+            document.getElementById('statMinutosTotales').textContent = `${estado.minutosEnfocados || 0}m`;
+
+            renderizarMapaCalor();
+        }
+
+        function renderizarMapaCalor() {
+            const grid = document.getElementById('mapaCalorGrid');
+            const celdas = [];
+            for (let i = -27; i <= 0; i++) {
+                const clave = fechaClave(i);
+                const val = estado.historialDias?.[clave] || 0;
+                const clase = val === 0 ? 'heat-0' : val === 1 ? 'heat-1' : val === 2 ? 'heat-2' : val === 3 ? 'heat-3' : 'heat-4';
+                celdas.push(`
+                    <div
+                        title="${clave}: ${val} hábitos completados"
+                        class="h-6 rounded-md ${clase} transition-transform hover:scale-110 cursor-default"
+                    ></div>
+                `);
+            }
+            grid.innerHTML = celdas.join('');
+        }
+
+        /* FICHA RESUMEN PARA COMPARTIR / PORTAFOLIO */
+        function obtenerDatosFicha() {
+            const { xp, nivel, tituloRango } = obtenerInfoNivel();
+            const rachaMax = estado.habitos.reduce((max, h) => Math.max(max, h.racha || 0), 0);
+            const destacado = [...estado.habitos].sort((a, b) => (b.racha || 0) - (a.racha || 0))[0];
+            return {
+                usuario: estado.usuario || 'Invitado',
+                rango: `Nivel ${nivel} · ${tituloRango}`,
+                xp,
+                rachaMax,
+                minutos: estado.minutosEnfocados || 0,
+                habitoDestacado: destacado ? `${destacado.titulo} (${destacado.racha}d)` : 'Sin hábitos aún'
+            };
+        }
+
+        function abrirFichaResumen() {
+            const f = obtenerDatosFicha();
+            document.getElementById('fichaRango').textContent = f.rango;
+            document.getElementById('fichaUsuario').textContent = f.usuario;
+            document.getElementById('fichaXP').textContent = `${f.xp} XP`;
+            document.getElementById('fichaRacha').textContent = `${f.rachaMax}d`;
+            document.getElementById('fichaMinutos').textContent = `${f.minutos}m`;
+            document.getElementById('fichaHabitoDestacado').textContent = f.habitoDestacado;
+            document.getElementById('modalFichaResumen').classList.remove('hidden');
+        }
+
+        function cerrarFichaResumen() {
+            document.getElementById('modalFichaResumen').classList.add('hidden');
+        }
+
+        function formatearTextoFicha() {
+            const f = obtenerDatosFicha();
+            return [
+                `CRONOHÁBITO STUDIO — RESUMEN DE PROGRESO`,
+                `Usuario: ${f.usuario} (${f.rango})`,
+                `Experiencia acumulada: ${f.xp} XP`,
+                `Racha máxima: ${f.rachaMax} días`,
+                `Tiempo total enfocado: ${f.minutos} minutos`,
+                `Hábito destacado: ${f.habitoDestacado}`
+            ].join('\n');
+        }
+
+        function copiarFichaResumen() {
+            navigator.clipboard?.writeText(formatearTextoFicha());
+            mostrarToast('Ficha resumen copiada al portapapeles', '📋');
+        }
+
+        function descargarFichaTXT() {
+            const blob = new Blob([formatearTextoFicha()], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ficha-cronohabito-${fechaClave(0)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarToast('Ficha descargada en .txt', '📄');
+        }
+
+        /* PERFIL Y EXPORTACIÓN */
+        function abrirModalPerfil() {
+            document.getElementById('inputPerfilNombre').value = estado.usuario === 'Invitado' ? '' : estado.usuario;
+            const insignias = ['🌱 Primer Paso'];
+            if ((estado.sesionesCompletadas || 0) >= 1) insignias.push('⏱️ Primera Sesión de Enfoque');
+            if (neonDesbloqueado()) insignias.push('⚡ Maestro Neón (100+ XP)');
+            if (estado.habitos.some(h => (h.racha || 0) >= 5)) insignias.push('🔥 Racha de 5+ Días');
+
+            document.getElementById('listaInsigniasModal').textContent = insignias.join(' · ');
+            document.getElementById('modalPerfil').classList.remove('hidden');
+        }
+
+        function cerrarModalPerfil() {
+            document.getElementById('modalPerfil').classList.add('hidden');
+        }
+
+        function guardarPerfil() {
+            const val = document.getElementById('inputPerfilNombre').value.trim();
+            estado.usuario = val || 'Invitado';
+            document.getElementById('nombreUsuarioTexto').textContent = estado.usuario;
+            guardarDatos();
+            cerrarModalPerfil();
+            mostrarToast('Perfil actualizado');
+        }
+
+        function exportarJSON() {
+            const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cronohabito-studio-${fechaClave(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarToast('Respaldo JSON descargado', '💾');
+        }
+
+        function importarJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed.habitos)) throw new Error('Inválido');
+                    estado = { ...estado, ...parsed };
+                    guardarDatos();
+                    inicializarUI();
+                    mostrarToast('Progreso importado correctamente');
+                } catch (err) {
+                    mostrarToast('Archivo JSON no válido', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function inicializarUI() {
+            document.body.setAttribute('data-theme', estado.tema || 'amanecer');
+            document.getElementById('nombreUsuarioTexto').textContent = estado.usuario || 'Invitado';
+            actualizarBarraNivel();
+            actualizarDisplayReloj();
+            actualizarHabitoActivoUI();
+            renderizarFiltros();
+            renderizarHabitos();
+            actualizarEstadisticas();
+        }
+
+        cargarDatos();
+        inicializarUI();
+    </script>
+</body>
+</html>
