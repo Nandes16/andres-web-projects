@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlashPulse Arcade — Aprende Jugando con Tarjetas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            transition: background 0.35s ease, color 0.3s ease;
+        }
+
+        .font-display {
+            font-family: 'Fraunces', Georgia, serif;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* TEMA 1: PAPEL CREMA & TINTA COBALTO (MUY DISTINTO A LOS DEMÁS) */
+        body[data-theme="crema"] {
+            background-color: #faf6ee;
+            background-image: radial-gradient(#1e3a8a 0.75px, transparent 0.75px);
+            background-size: 22px 22px;
+            color: #0f172a;
+            --surface: #ffffff;
+            --ink-border: #0f172a;
+            --sombra-solida: 6px 6px 0px #0f172a;
+            --sombra-sm: 4px 4px 0px #0f172a;
+            --acento: #ff5a36;
+            --acento-2: #00a896;
+        }
+
+        /* TEMA 2: COBALTO ELÉCTRICO */
+        body[data-theme="cobalto"] {
+            background-color: #0b1938;
+            background-image: radial-gradient(rgba(125, 211, 252, 0.22) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #f8fafc;
+            --surface: #13254c;
+            --ink-border: #7dd3fc;
+            --sombra-solida: 6px 6px 0px #00d4b6;
+            --sombra-sm: 4px 4px 0px #00d4b6;
+            --acento: #ff7b54;
+            --acento-2: #00d4b6;
+        }
+
+        /* TEMA 3: ARCADE NEÓN */
+        body[data-theme="arcade"] {
+            background-color: #120826;
+            background-image: radial-gradient(rgba(250, 204, 21, 0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #fdf4ff;
+            --surface: #1e103d;
+            --ink-border: #facc15;
+            --sombra-solida: 6px 6px 0px #ec4899;
+            --sombra-sm: 4px 4px 0px #ec4899;
+            --acento: #facc15;
+            --acento-2: #22d3ee;
+        }
+
+        .marco-pop {
+            background: var(--surface);
+            border: 2.5px solid var(--ink-border);
+            box-shadow: var(--sombra-solida);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .btn-pop {
+            border: 2px solid var(--ink-border);
+            box-shadow: var(--sombra-sm);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-pop:hover {
+            transform: translate(-1px, -1px);
+        }
+
+        .btn-pop:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px var(--ink-border);
+        }
+
+        .escena-3d {
+            perspective: 1300px;
+        }
+
+        .carta-3d {
+            position: relative;
+            width: 100%;
+            min-height: 280px;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+            cursor: pointer;
+        }
+
+        .carta-3d.volteada {
+            transform: rotateY(180deg);
+        }
+
+        .cara-3d {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            border: 2.5px solid var(--ink-border);
+            box-shadow: var(--sombra-solida);
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cara-trasera {
+            transform: rotateY(180deg);
+        }
+
+        .combo-pop {
+            animation: bounceCombo 0.35s ease;
+        }
+
+        @keyframes bounceCombo {
+            0% { transform: scale(0.9); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        .toast-pop {
+            animation: toastSlide 0.22s ease forwards;
+        }
+
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body data-theme="crema" class="p-4 md:p-7">
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-[80] marco-pop rounded-2xl px-4 py-3 text-xs font-extrabold flex items-center gap-2 toast-pop">
+        <span id="toastIcon">⚡</span>
+        <span id="toastText">¡Listo!</span>
+    </div>
+
+    <!-- LOGIN PREVIO -->
+    <section id="pantallaLogin" class="min-h-[90vh] flex items-center justify-center p-4">
+        <div class="marco-pop max-w-md w-full rounded-[2rem] p-7 md:p-9 space-y-6">
+            <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-300 text-slate-950 border-2 border-slate-950 text-[11px] font-extrabold uppercase tracking-wider">
+                    ⚡ Estudio Interactivo · Modo Juego
+                </span>
+                <h1 class="font-display text-4xl font-black tracking-tight leading-none pt-1">
+                    FlashPulse
+                </h1>
+                <p class="text-xs opacity-80 leading-relaxed">
+                    Aprende con cartas 3D, pistas rápidas y retos contrarreloj sin aburrirte.
+                </p>
+            </div>
+
+            <div class="space-y-3.5">
+                <div>
+                    <label for="loginNombre" class="block text-xs font-extrabold uppercase tracking-wider mb-1">
+                        Tu nombre de jugador *
+                    </label>
+                    <input
+                        id="loginNombre"
+                        type="text"
+                        placeholder="Ej. Leo, Sofi, Dev..."
+                        onkeydown="if(event.key==='Enter') iniciarSesion()"
+                        class="w-full px-4 py-3 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-sm font-bold outline-none focus:ring-4 focus:ring-amber-300"
+                    />
+                </div>
+                <div>
+                    <label for="loginMeta" class="block text-xs font-extrabold uppercase tracking-wider mb-1">
+                        Reto o materia de hoy (opcional)
+                    </label>
+                    <input
+                        id="loginMeta"
+                        type="text"
+                        placeholder="Ej. JavaScript, Vocabulario, Historia..."
+                        onkeydown="if(event.key==='Enter') iniciarSesion()"
+                        class="w-full px-4 py-3 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-sm font-semibold outline-none focus:ring-4 focus:ring-amber-300"
+                    />
+                </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <button
+                    onclick="iniciarSesion()"
+                    class="btn-pop w-full py-3.5 rounded-xl bg-[#ff5a36] text-white font-extrabold text-sm cursor-pointer"
+                >
+                    Entrar a jugar y aprender →
+                </button>
+                <button
+                    onclick="iniciarSesionConDemo()"
+                    class="btn-pop w-full py-2.5 rounded-xl bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer"
+                >
+                    Probar con Mazo Demo listo
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- APP PRINCIPAL -->
+    <div id="pantallaApp" class="hidden max-w-6xl mx-auto space-y-6">
+
+        <!-- CABECERA ESTILO ARCADE EDITORIAL -->
+        <header class="marco-pop rounded-[1.75rem] p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-display text-2xl font-black">FlashPulse</span>
+                    <span id="badgeRangoJugador" class="px-2.5 py-0.5 rounded-full bg-teal-300 text-slate-950 border border-slate-950 text-[11px] font-extrabold">
+                        Chispa Inicial
+                    </span>
+                    <span id="badgeCombo" class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 border border-slate-950 text-[11px] font-mono-num font-bold">
+                        🔥 Combo x1
+                    </span>
+                    <span id="badgeDemoEstado" class="hidden px-2.5 py-0.5 rounded-full bg-fuchsia-300 text-slate-950 border border-slate-950 text-[10px] font-extrabold uppercase">
+                        Demo Activa
+                    </span>
+                </div>
+                <p class="text-xs font-semibold opacity-80">
+                    Jugador: <strong id="nombreJugador">Jugador</strong> · <span id="metaJugador">Sesión activa</span> · <span id="xpJugador" class="font-mono-num font-bold">0 XP</span>
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 3 ESTILOS BIEN DIFERENCIADOS -->
+                <div class="flex items-center gap-1 p-1 rounded-xl border-2 border-current/20">
+                    <button onclick="cambiarTema('crema')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold hover:bg-amber-300 hover:text-slate-950 transition cursor-pointer">
+                        📜 Crema
+                    </button>
+                    <button onclick="cambiarTema('cobalto')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold hover:bg-sky-300 hover:text-slate-950 transition cursor-pointer">
+                        🌊 Cobalto
+                    </button>
+                    <button onclick="cambiarTema('arcade')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold hover:bg-pink-400 hover:text-slate-950 transition cursor-pointer">
+                        🕹️ Arcade
+                    </button>
+                </div>
+
+                <button id="btnDemoToggle" onclick="alternarDemo()" class="btn-pop px-3 py-2 rounded-xl bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
+                    ✨ Activar Demo
+                </button>
+                <button onclick="exportarJSON()" class="btn-pop px-3 py-2 rounded-xl bg-teal-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                    ⬇ JSON
+                </button>
+                <button onclick="cerrarSesion()" class="btn-pop px-3 py-2 rounded-xl bg-rose-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                    Salir
+                </button>
+            </div>
+        </header>
+
+        <!-- RETO CONTRARRELOJ ("PULSE RUSH" 60s) -->
+        <section class="marco-pop rounded-[1.75rem] p-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">⏱️</span>
+                <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider">Reto Relámpago (60s)</div>
+                    <p id="estadoRushTexto" class="text-xs opacity-75">Pon a prueba tu velocidad: responde y califica antes de que acabe el tiempo.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="cronoRush" class="font-mono-num text-2xl font-bold px-3.5 py-1 rounded-xl bg-amber-300 text-slate-950 border-2 border-slate-950">
+                    60s
+                </span>
+                <button id="btnRush" onclick="alternarRetoRush()" class="btn-pop px-4 py-2 rounded-xl bg-[#ff5a36] text-white text-xs font-extrabold cursor-pointer">
+                    ▶ Empezar Reto
+                </button>
+            </div>
+        </section>
+
+        <!-- FILTROS DE TEMA -->
+        <div id="barraFiltros" class="flex flex-wrap gap-2"></div>
+
+        <!-- ZONA DE JUEGO Y CREACIÓN -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- COLUMNA IZQUIERDA: CARTA 3D + PISTA + CALIFICACIÓN -->
+            <section class="lg:col-span-7 marco-pop rounded-[1.75rem] p-6 space-y-4">
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span id="contadorCarta" class="opacity-70">CARTA 0 / 0</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="revelarPista()" class="btn-pop px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950 cursor-pointer">
+                            💡 Pista
+                        </button>
+                        <button onclick="voltearCarta()" class="btn-pop px-3 py-1.5 rounded-xl bg-teal-300 text-slate-950 cursor-pointer">
+                            🔄 Girar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PISTA OPCIONAL -->
+                <div id="cajaPista" class="hidden px-4 py-2.5 rounded-xl bg-amber-200/80 text-slate-950 border-2 border-slate-950 text-xs font-bold">
+                    💡 Pista: <span id="textoPista"></span>
+                </div>
+
+                <!-- CARTA 3D -->
+                <div class="escena-3d">
+                    <div id="carta3D" class="carta-3d" onclick="voltearCarta()">
+                        <div class="cara-3d bg-[#1e293b] text-white">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="frenteTema" class="px-3 py-1 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold uppercase">Tema</span>
+                                <span id="frenteEstado" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">Media</span>
+                            </div>
+                            <div class="my-auto text-center py-3">
+                                <h2 id="frentePregunta" class="font-display text-2xl md:text-3xl font-bold leading-snug">
+                                    Activa la Demo o crea tu primera carta
+                                </h2>
+                            </div>
+                            <div class="text-center text-[11px] text-slate-300">Toca la carta o pulsa Espacio para ver la respuesta</div>
+                        </div>
+
+                        <div class="cara-3d cara-trasera bg-[#0f766e] text-white">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-extrabold uppercase">Respuesta</span>
+                                <span class="text-[11px] text-teal-100">Toca para volver</span>
+                            </div>
+                            <div class="my-auto text-center py-3">
+                                <p id="reversoRespuesta" class="text-lg md:text-xl font-bold leading-relaxed">...</p>
+                            </div>
+                            <div class="text-center text-[11px] text-teal-100">¡Califica abajo para sumar puntos y subir tu combo!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTONES DE RESPUESTA TIPO JUEGO -->
+                <div class="grid grid-cols-3 gap-2.5 pt-1">
+                    <button onclick="responder('Difícil')" class="btn-pop py-3 rounded-xl bg-rose-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                        😅 Difícil
+                    </button>
+                    <button onclick="responder('Media')" class="btn-pop py-3 rounded-xl bg-amber-300 text-slate-950 font-extrabold text-xs cursor-pointer">
+                        🤔 Casi (+5 XP)
+                    </button>
+                    <button onclick="responder('Dominada')" class="btn-pop py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                        ⚡ ¡Lo sé! (+15 XP)
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <button onclick="cartaAnterior()" class="btn-pop px-4 py-2 rounded-xl bg-white text-slate-950 text-xs font-extrabold cursor-pointer">
+                        ← Atrás
+                    </button>
+                    <button onclick="eliminarCarta()" class="px-3 py-2 rounded-xl text-rose-500 hover:underline text-xs font-extrabold cursor-pointer">
+                        Borrar carta
+                    </button>
+                    <button onclick="siguienteCarta()" class="btn-pop px-4 py-2 rounded-xl bg-white text-slate-950 text-xs font-extrabold cursor-pointer">
+                        Siguiente →
+                    </button>
+                </div>
+            </section>
+
+            <!-- COLUMNA DERECHA: CREADOR + MAZO -->
+            <section class="lg:col-span-5 marco-pop rounded-[1.75rem] p-6 space-y-5">
+                <h2 class="font-display text-2xl font-black">Crear Carta</h2>
+
+                <div class="space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select
+                            id="selectTema"
+                            onchange="document.getElementById('inputTema').value = this.value"
+                            class="px-3 py-2.5 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-xs font-bold outline-none"
+                        >
+                            <option value="">Tema rápido...</option>
+                            <option value="JavaScript">⚡ JavaScript</option>
+                            <option value="CSS & Diseño">🎨 CSS & Diseño</option>
+                            <option value="Inglés">🌎 Inglés</option>
+                            <option value="Cultura General">🧠 Cultura General</option>
+                        </select>
+                        <input
+                            id="inputTema"
+                            type="text"
+                            placeholder="O escribe tema..."
+                            class="px-3 py-2.5 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-xs font-bold outline-none"
+                        />
+                    </div>
+
+                    <textarea
+                        id="inputPregunta"
+                        placeholder="Escribe la pregunta o reto..."
+                        class="w-full h-20 p-3 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-xs font-medium outline-none"
+                    ></textarea>
+
+                    <textarea
+                        id="inputRespuesta"
+                        placeholder="Escribe la respuesta correcta..."
+                        class="w-full h-20 p-3 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-xs font-medium outline-none"
+                    ></textarea>
+
+                    <input
+                        id="inputPista"
+                        type="text"
+                        placeholder="Pista opcional (ej. Empieza con 'flex' o '3 letras')..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white text-slate-900 border-2 border-slate-900 text-xs font-medium outline-none"
+                    />
+
+                    <button onclick="crearCarta()" class="btn-pop w-full py-3 rounded-xl bg-[#00a896] text-white font-extrabold text-sm cursor-pointer">
+                        + Guardar en mi mazo
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t-2 border-current/15 space-y-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider opacity-70">Cartas de este tema</div>
+                    <ul id="listaMazo" class="max-h-48 overflow-y-auto space-y-2 pr-1"></ul>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'flashPulseArcade_v1';
+        const TEMAS_BASE = ['Todos', 'JavaScript', 'CSS & Diseño', 'Inglés', 'Cultura General'];
+
+        function mazoDemo() {
+            return [
+                {
+                    id: 1,
+                    tema: 'JavaScript',
+                    pregunta: '¿Qué método convierte un objeto o arreglo en texto JSON para guardarlo en localStorage?',
+                    respuesta: 'JSON.stringify()',
+                    pista: 'Empieza con JSON.str...',
+                    estado: 'Media'
+                },
+                {
+                    id: 2,
+                    tema: 'CSS & Diseño',
+                    pregunta: '¿Qué propiedad crea un contenedor flexible en una sola fila o columna?',
+                    respuesta: 'display: flex',
+                    pista: 'Palabra de 4 letras: flex',
+                    estado: 'Dominada'
+                },
+                {
+                    id: 3,
+                    tema: 'Inglés',
+                    pregunta: '¿Qué significa "Keep up the good work"?',
+                    respuesta: '¡Sigue con el buen trabajo! / ¡Así se hace!',
+                    pista: 'Es una frase de ánimo positivo',
+                    estado: 'Difícil'
+                },
+                {
+                    id: 4,
+                    tema: 'Cultura General',
+                    pregunta: '¿Cuál es el planeta más grande del Sistema Solar?',
+                    respuesta: 'Júpiter',
+                    pista: 'Empieza con J y es un gigante gaseoso',
+                    estado: 'Dominada'
+                }
+            ];
+        }
+
+        let estado = {
+            sesionIniciada: false,
+            usuario: '',
+            meta: '',
+            tema: 'crema',
+            filtro: 'Todos',
+            xp: 0,
+            combo: 1,
+            demoActiva: false,
+            indice: 0,
+            respaldoCartas: [],
+            cartas: []
+        };
+
+        let volteada = false;
+        let toastTimer = null;
+        let rushInterval = null;
+        let segundosRush = 60;
+        let aciertosRush = 0;
+
+        /* EFECTO DE SONIDO SUAVE CON WEB AUDIO API */
+        function sonidoFeedback(tipo) {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new Ctx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = tipo === 'acierto' ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(tipo === 'acierto' ? 587.33 : 293.66, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.24);
+            } catch (e) {}
+        }
+
+        function toast(msg, icon = '⚡') {
+            const el = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastText').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function esc(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function cargar() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    estado = { ...estado, ...JSON.parse(raw) };
+                } catch (e) {}
+            }
+        }
+
+        function guardar() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        }
+
+        function iniciarSesion() {
+            const nom = (document.getElementById('loginNombre').value || '').trim();
+            if (!nom) {
+                toast('Escribe tu nombre para empezar.', '👤');
+                return;
+            }
+            estado.sesionIniciada = true;
+            estado.usuario = nom;
+            estado.meta = (document.getElementById('loginMeta').value || '').trim() || 'Modo estudio activo';
+            guardar();
+            mostrarApp();
+            toast(`¡A darle, ${nom}!`);
+        }
+
+        function iniciarSesionConDemo() {
+            const nom = (document.getElementById('loginNombre').value || '').trim() || 'Jugador Demo';
+            estado.sesionIniciada = true;
+            estado.usuario = nom;
+            estado.meta = 'Reto con mazo demo';
+            estado.respaldoCartas = [...estado.cartas];
+            estado.cartas = mazoDemo();
+            estado.demoActiva = true;
+            estado.indice = 0;
+            estado.xp = Math.max(estado.xp, 45);
+            guardar();
+            mostrarApp();
+            toast('Mazo Demo cargado', '🕹️');
+        }
+
+        function cerrarSesion() {
+            detenerRush();
+            estado.sesionIniciada = false;
+            guardar();
+            mostrarApp();
+        }
+
+        function mostrarApp() {
+            document.body.setAttribute('data-theme', estado.tema || 'crema');
+            if (estado.sesionIniciada) {
+                document.getElementById('pantallaLogin').classList.add('hidden');
+                document.getElementById('pantallaApp').classList.remove('hidden');
+                render();
+            } else {
+                document.getElementById('pantallaApp').classList.add('hidden');
+                document.getElementById('pantallaLogin').classList.remove('hidden');
+                document.getElementById('loginNombre').value = estado.usuario || '';
+                document.getElementById('loginMeta').value = estado.meta === 'Modo estudio activo' ? '' : (estado.meta || '');
+            }
+        }
+
+        function cambiarTema(t) {
+            estado.tema = t;
+            document.body.setAttribute('data-theme', t);
+            guardar();
+        }
+
+        function alternarDemo() {
+            resetCara();
+            if (!estado.demoActiva) {
+                estado.respaldoCartas = [...estado.cartas];
+                estado.cartas = mazoDemo();
+                estado.demoActiva = true;
+                estado.filtro = 'Todos';
+                estado.indice = 0;
+                guardar();
+                render();
+                toast('Demo activada. Pulsa "Quitar Demo" cuando gustes.', '✨');
+            } else {
+                estado.cartas = [...(estado.respaldoCartas || [])];
+                estado.demoActiva = false;
+                estado.filtro = 'Todos';
+                estado.indice = 0;
+                guardar();
+                render();
+                toast('Demo quitada; tu mazo volvió a la normalidad', '🧹');
+            }
+        }
+
+        function resetCara() {
+            volteada = false;
+            document.getElementById('carta3D').classList.remove('volteada');
+            document.getElementById('cajaPista').classList.add('hidden');
+        }
+
+        function voltearCarta() {
+            if (visibles().length === 0) return;
+            volteada = !volteada;
+            document.getElementById('carta3D').classList.toggle('volteada', volteada);
+            sonidoFeedback('giro');
+        }
+
+        function revelarPista() {
+            const c = visibles()[estado.indice];
+            if (!c) return;
+            const pista = c.pista && c.pista.trim()
+                ? c.pista.trim()
+                : `La respuesta empieza con "${(c.respuesta || '').trim().charAt(0).toUpperCase()}..." y tiene ${(c.respuesta || '').trim().split(/\s+/).length} palabra(s).`;
+            document.getElementById('textoPista').textContent = pista;
+            document.getElementById('cajaPista').classList.remove('hidden');
+        }
+
+        function visibles() {
+            return estado.cartas.filter(c => estado.filtro === 'Todos' || c.tema === estado.filtro);
+        }
+
+        function siguienteCarta() {
+            const v = visibles();
+            if (!v.length) return;
+            resetCara();
+            estado.indice = (estado.indice + 1) % v.length;
+            guardar();
+            render();
+        }
+
+        function cartaAnterior() {
+            const v = visibles();
+            if (!v.length) return;
+            resetCara();
+            estado.indice = (estado.indice - 1 + v.length) % v.length;
+            guardar();
+            render();
+        }
+
+        function irACarta(i) {
+            resetCara();
+            estado.indice = i;
+            guardar();
+            render();
+        }
+
+        function responder(nivel) {
+            const v = visibles();
+            const c = v[estado.indice];
+            if (!c) return;
+
+            c.estado = nivel;
+            if (nivel === 'Dominada') {
+                estado.combo = Math.min(8, (estado.combo || 1) + 1);
+                const ganados = 15 * estado.combo;
+                estado.xp = (estado.xp || 0) + ganados;
+                if (rushInterval) aciertosRush++;
+                sonidoFeedback('acierto');
+                toast(`+${ganados} XP · Combo x${estado.combo}`, '⚡');
+            } else if (nivel === 'Media') {
+                estado.xp = (estado.xp || 0) + 5;
+                toast('+5 XP · ¡Sigue practicando!', '🤔');
+            } else {
+                estado.combo = 1;
+                toast('Marcada como Difícil · ¡La dominarás pronto!', '😅');
+            }
+
+            const badgeC = document.getElementById('badgeCombo');
+            badgeC.classList.remove('combo-pop');
+            void badgeC.offsetWidth;
+            badgeC.classList.add('combo-pop');
+
+            resetCara();
+            if (v.length > 1) {
+                estado.indice = (estado.indice + 1) % v.length;
+            }
+            guardar();
+            render();
+        }
+
+        function crearCarta() {
+            const tema = (document.getElementById('inputTema').value || document.getElementById('selectTema').value || 'General').trim();
+            const pregunta = document.getElementById('inputPregunta').value.trim();
+            const respuesta = document.getElementById('inputRespuesta').value.trim();
+            const pista = document.getElementById('inputPista').value.trim();
+
+            if (!pregunta || !respuesta) {
+                toast('Escribe la pregunta y la respuesta.', '⚠️');
+                return;
+            }
+
+            estado.cartas.unshift({
+                id: Date.now(),
+                tema,
+                pregunta,
+                respuesta,
+                pista,
+                estado: 'Media'
+            });
+            estado.filtro = 'Todos';
+            estado.indice = 0;
+            estado.xp = (estado.xp || 0) + 10;
+            document.getElementById('selectTema').value = '';
+            document.getElementById('inputTema').value = '';
+            document.getElementById('inputPregunta').value = '';
+            document.getElementById('inputRespuesta').value = '';
+            document.getElementById('inputPista').value = '';
+            resetCara();
+            guardar();
+            render();
+            toast('Carta creada (+10 XP)', '🎉');
+        }
+
+        function eliminarCarta() {
+            const v = visibles();
+            const c = v[estado.indice];
+            if (!c) return;
+            estado.cartas = estado.cartas.filter(item => item.id !== c.id);
+            estado.indice = 0;
+            resetCara();
+            guardar();
+            render();
+            toast('Carta eliminada', '🗑️');
+        }
+
+        function cambiarFiltro(t) {
+            resetCara();
+            estado.filtro = t;
+            estado.indice = 0;
+            guardar();
+            render();
+        }
+
+        /* RETO CONTRARRELOJ 60s */
+        function alternarRetoRush() {
+            if (rushInterval) {
+                detenerRush(false);
+            } else {
+                if (visibles().length === 0) {
+                    toast('Añade o activa una Demo primero.', '⚠️');
+                    return;
+                }
+                segundosRush = 60;
+                aciertosRush = 0;
+                document.getElementById('btnRush').textContent = '⏹ Detener';
+                document.getElementById('cronoRush').textContent = '60s';
+                document.getElementById('estadoRushTexto').textContent = '¡Reto en marcha! Marca "¡Lo sé!" para sumar puntos.';
+                rushInterval = setInterval(() => {
+                    segundosRush--;
+                    document.getElementById('cronoRush').textContent = `${segundosRush}s`;
+                    if (segundosRush <= 0) {
+                        detenerRush(true);
+                    }
+                }, 1000);
+            }
+        }
+
+        function detenerRush(finalizado) {
+            clearInterval(rushInterval);
+            rushInterval = null;
+            document.getElementById('btnRush').textContent = '▶ Empezar Reto';
+            if (finalizado) {
+                const bonus = aciertosRush * 20;
+                estado.xp = (estado.xp || 0) + bonus;
+                guardar();
+                render();
+                document.getElementById('estadoRushTexto').textContent = `¡Tiempo! Lograste ${aciertosRush} dominadas (+${bonus} XP extra).`;
+                toast(`Reto terminado: ${aciertosRush} aciertos (+${bonus} XP)`, '🏆');
+            } else {
+                document.getElementById('estadoRushTexto').textContent = 'Reto pausado.';
+            }
+        }
+
+        function exportarJSON() {
+            const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'flashpulse-arcade.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            toast('Mazo exportado en JSON', '💾');
+        }
+
+        function render() {
+            const xp = estado.xp || 0;
+            const rango = xp >= 200 ? '⚡ Relámpago Mental' : xp >= 80 ? '🔥 Cazador de Conceptos' : '🌱 Chispa Inicial';
+            document.getElementById('badgeRangoJugador').textContent = rango;
+            document.getElementById('badgeCombo').textContent = `🔥 Combo x${estado.combo || 1}`;
+            document.getElementById('nombreJugador').textContent = estado.usuario || 'Jugador';
+            document.getElementById('metaJugador').textContent = estado.meta || 'Sesión activa';
+            document.getElementById('xpJugador').textContent = `${xp} XP`;
+
+            const btnDemo = document.getElementById('btnDemoToggle');
+            const badgeDemo = document.getElementById('badgeDemoEstado');
+            if (estado.demoActiva) {
+                btnDemo.textContent = '✕ Quitar Demo';
+                badgeDemo.classList.remove('hidden');
+            } else {
+                btnDemo.textContent = '✨ Activar Demo';
+                badgeDemo.classList.add('hidden');
+            }
+
+            const temas = Array.from(new Set([...TEMAS_BASE, ...estado.cartas.map(c => (c.tema || '').trim()).filter(Boolean)]));
+            if (!temas.includes(estado.filtro)) estado.filtro = 'Todos';
+
+            document.getElementById('barraFiltros').innerHTML = temas.map(t => `
+                <button
+                    onclick="cambiarFiltro('${esc(t)}')"
+                    class="btn-pop px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                        estado.filtro === t ? 'bg-[#ff5a36] text-white' : 'bg-white text-slate-950'
+                    }"
+                >
+                    ${esc(t)}
+                </button>
+            `).join('');
+
+            const v = visibles();
+            if (estado.indice >= v.length) estado.indice = 0;
+            document.getElementById('contadorCarta').textContent = v.length ? `CARTA ${estado.indice + 1} / ${v.length}` : 'SIN CARTAS';
+
+            const carta = v[estado.indice];
+            if (carta) {
+                document.getElementById('frenteTema').textContent = carta.tema;
+                document.getElementById('frenteEstado').textContent = carta.estado;
+                document.getElementById('frentePregunta').textContent = carta.pregunta;
+                document.getElementById('reversoRespuesta').textContent = carta.respuesta;
+            } else {
+                document.getElementById('frenteTema').textContent = 'Vacío';
+                document.getElementById('frenteEstado').textContent = '—';
+                document.getElementById('frentePregunta').textContent = 'Crea una carta a la derecha o activa la Demo';
+                document.getElementById('reversoRespuesta').textContent = 'Aquí verás la respuesta al girar.';
+            }
+
+            document.getElementById('listaMazo').innerHTML = v.length
+                ? v.map((c, idx) => `
+                    <li
+                        onclick="irACarta(${idx})"
+                        class="p-2.5 rounded-xl border-2 text-xs font-bold cursor-pointer flex items-center justify-between gap-2 ${
+                            idx === estado.indice ? 'bg-amber-300 text-slate-950 border-slate-950' : 'bg-white text-slate-900 border-slate-900/25'
+                        }"
+                    >
+                        <span class="truncate">${esc(c.pregunta)}</span>
+                        <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white">${esc(c.estado)}</span>
+                    </li>
+                `).join('')
+                : `<li class="p-3 rounded-xl border-2 border-dashed border-current/25 text-center text-xs opacity-70">No hay cartas aquí.</li>`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!estado.sesionIniciada) return;
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                voltearCarta();
+            } else if (e.key === 'ArrowRight') {
+                siguienteCarta();
+            } else if (e.key === 'ArrowLeft') {
+                cartaAnterior();
+            }
+        });
+
+        cargar();
+        mostrarApp();
+    </script>
+</body>
+</html>
